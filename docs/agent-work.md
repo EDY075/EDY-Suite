@@ -45,3 +45,7 @@ A validação independente do portal usa tests/matrix-v1.mjs, docs/matriz-v1.md 
 ### Integração da candidata
 
 O módulo industrial foi aprovado no ensaio de parada e integrado ao estoque. O inspetor recebeu um recibo do laboratório e o processo BPMN foi comparado com as decisões de compras. A fila passou pelo provedor Pact e pela indisponibilidade do RabbitMQ. A revisão independente encontrou riscos de cancelamento tardio, divergência de vínculo, visibilidade e métricas. As correções foram testadas. A revisão de interface encontrou a perda do rascunho de compra, a paginação entre abas e a sobreposição de um aviso no celular. A nova matriz foi executada após os ajustes. Evidências, limites e comandos em [Entrega 1.0](entrega-v1.md).
+
+## Lançamento da candidata 1.0
+
+A coordenação responde pela verificação da versão, GitHub, texto acessível, roteiro de publicação, distribuição e conferência integrada. O especialista de vídeo responde pelo corte vertical com base na apresentação de 60 segundos. O especialista visual mantém as seis artes do carrossel. Ambos trabalham somente em artifacts/lancamento-1.0-rc1/instagram nas respectivas subpastas e em áreas de composição privadas. O revisor confere de forma independente o filme e o vínculo entre mídia e versão. Também documenta a pesquisa editorial em artifacts/lancamento-1.0-rc1/revisao/pesquisa.md. Nenhum agente publica ou acessa contas pessoais.

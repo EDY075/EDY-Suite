@@ -1,6 +1,6 @@
 # EDY Suite 1.0.0-rc.1 · Guia da entrega
 
-A candidata de 21/12/2026 reúne 13 painéis, um mapa com 16 entradas e dez situações reproduzíveis. A execução é local e a versão 0.4 continua disponível no [endereço público](https://edy-suite.pages.dev/). A demonstração é independente, com operações externas simuladas.
+A candidata de 21/12/2026 reúne 13 painéis, um mapa com 16 entradas e dez situações reproduzíveis. O [portal público](https://edy-suite.pages.dev/) executa a demonstração no navegador, com dados isolados por aba. A demonstração é independente, com operações externas simuladas.
 
 ## Visita guiada
 
@@ -14,7 +14,7 @@ Abra a lupa e peça **Relatório de riscos**. Confira os pedidos citados. Para g
 
 | Etapa | Evidências | Limite de aceite |
 | --- | --- | --- |
-| 1. Estrutura | [Prompt](../PROMPT-EDY-SUITE-1.0.md), [responsáveis](agent-work.md), [arquitetura](arquitetura-v1.md) | Candidata local. A publicação anterior foi preservada. |
+| 1. Estrutura | [Prompt](../PROMPT-EDY-SUITE-1.0.md), [responsáveis](agent-work.md), [arquitetura](arquitetura-v1.md) | Candidata 1.0 RC1 para o portal e a execução local. |
 | 2. Protheus Lab | [Inspetor e comparação](protheus-v1.md), [contrato REST](../totvs/openapi.json), [AdvPL](../totvs/sources/EDYADV.prw), [TL++](../totvs/sources/EDYTL.tlpp) | Angular e PO UI executados. Os 15 vetores foram comparados em Python. Compilação no AppServer e execução em TIR pendentes de ambiente autorizado. |
 | 3. Integrações | [BPMN, Fluig e EAI](flow-v1.md), [EDY Connect](../scripts/connect.ts) | Contratos locais, duas alçadas e fila idempotente. Fluig e Protheus simulados. |
 | 4. Infraestrutura | [Oito serviços e Terraform](infra-v1.md), [controles](controles-v1.md) | Oito serviços em Docker local. O Keycloak autentica o cliente de serviço. O Terraform gera o painel de monitoramento. |
@@ -22,7 +22,7 @@ Abra a lupa e peça **Relatório de riscos**. Confira os pedidos citados. Para g
 | 6. Fábrica | [MRP, ordens, manutenção e qualidade](industry.md) | Lista fixa de materiais de um nível, dois centros e lotes com consumo FIFO. |
 | 7. Segurança | [Permissões e revisão defensiva](controles-v1.md) | Nove perfis, MFA e isolamento testados. A revisão de código não certifica produção. |
 | 8. Simulações | [Dez experiências](../server/cases.ts), [testes](../tests/cases.test.ts) | Bases temporárias separadas. O ensaio de conflito reproduz uma versão obsoleta. |
-| 9. Validação | [Matriz responsiva](matriz-v1.md), [Pact, carga e restauração](infra-v1.md) | Medições em loopback. O ambiente remoto não foi alterado. |
+| 9. Validação | [Matriz responsiva](matriz-v1.md), [Pact, carga e restauração](infra-v1.md) | As medições de carga foram realizadas em ambiente local. |
 | 10. Apresentação | [Interface](../README.md), [temas](temas.md) e filme privado no pacote de entrega | Sessenta segundos em Full HD, 20 tomadas do sistema, voz Cruz, legendas e assinatura RAEA. Validação em dispositivos físicos pendente. |
 
 ## Resultados locais

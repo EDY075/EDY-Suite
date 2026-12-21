@@ -2,7 +2,7 @@
 
 **Compras, produção e distribuição** · Simulação de funcionamento · 1.0.0-rc.1
 
-[**Guia da candidata 1.0**](docs/entrega-v1.md) · [Arquitetura](docs/arquitetura-v1.md) · [Assistente](docs/assistente-v1.md) · [Controles](docs/controles-v1.md) · [Demonstração pública 0.4](https://edy-suite.pages.dev/)
+[**Guia da candidata 1.0**](docs/entrega-v1.md) · [Arquitetura](docs/arquitetura-v1.md) · [Assistente](docs/assistente-v1.md) · [Controles](docs/controles-v1.md) · [Experimentar a demonstração](https://edy-suite.pages.dev/)
 
 Uma compra de R$ 7.200 foi aprovada. O ERP gravou o documento, mas a conexão caiu antes da confirmação. Repetir a operação vai gerar uma segunda compra?
 
