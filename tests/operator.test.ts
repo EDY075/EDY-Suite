@@ -16,7 +16,8 @@ function setup(t: TestContext) {
     const p = ask(text);
     assert.ok(p?.action, text + " · " + p?.answer);
     const { area, route, body } = p.action;
-    if (area === "ops") throw Error();
+    if (area === "ops" || area === "cases")
+      throw Error("Consulta não pode gerar comando de alteração");
     return atomic(db, () =>
       (area === "hub" ? hub : modules[area]).write(db, admin, route, body),
     ) as { id: number };

@@ -1,0 +1,137 @@
+<header>
+  <div><strong>EDY Suite</strong><span>Protheus Lab</span></div>
+  <label
+    >Tema
+    <select #choice [value]="theme()" (change)="applyTheme(choice.value)">
+      <option value="grafite">Grafite</option>
+      <option value="nevoa">Névoa</option>
+      <option value="ardosia">Ardósia</option>
+    </select></label
+  >
+</header>
+<main>
+  <section class="intro">
+    <div>
+      <p class="eyebrow">Simulação de funcionamento</p>
+      <h1>Conferência de pedidos</h1>
+      <p>
+        Confira os códigos e valores do pedido. As alterações ficam nesta aba.
+      </p>
+    </div>
+    <div class="tools">
+      <input
+        hidden
+        type="file"
+        accept=".json,application/json"
+        #file
+        (change)="import(file)"
+      />
+      <po-button
+        p-label="Abrir exemplo"
+        [p-disabled]="loading()"
+        (p-click)="example()"
+      />
+      <po-button
+        class="primary"
+        p-label="Importar JSON"
+        [p-disabled]="loading()"
+        (p-click)="file.click()"
+      />
+    </div>
+  </section>
+  @if(problem()){
+  <p class="problem" role="alert">{{problem()}}</p>
+  } @if(loading()){
+  <p role="status">Lendo o pedido…</p>
+  }
+  <section class="summary" aria-label="Resumo">
+    <po-info p-label="Pedido" [p-value]="draft().origem || 'Em branco'" />
+    <po-info
+      p-label="Empresa / filial"
+      [p-value]="draft().empresa+' / '+draft().filial"
+    />
+    <po-info
+      p-label="Total informado"
+      [p-value]="currency(+draft().totalCentavos)"
+    />
+    <po-info p-label="Total calculado" [p-value]="currency(check().expected)" />
+  </section>
+  <div class="status" role="status" [class.problem]="check().errors.size">
+    <strong
+      >{{ check().errors.size ? 'Campos a revisar · '+check().errors.size :
+      'Valores e formato conferidos' }}</strong
+    >
+    <span>{{source()}} · Alterações locais {{modified()}}</span>
+  </div>
+  @if(check().errors.size && query()){
+  <button type="button" (click)="query.set('')">
+    Mostrar todos os campos para conferir
+  </button>
+  }
+  <div class="heading">
+    <h2>Dicionário do pedido</h2>
+    <label
+      >Buscar campo
+      <input
+        type="search"
+        #search
+        [value]="query()"
+        (input)="query.set(search.value)"
+        placeholder="Produto ou C6_PRODUTO"
+    /></label>
+  </div>
+  <div class="ledger">
+    @for (field of fields(); track field[0]){ @let key = field[0]; @let issue =
+    check().errors.get(key);
+    <div class="field" [class.changed]="draft()[key] !== original()[key]">
+      <label [for]="key"><b>{{field[1]}}</b><code>{{key}}</code></label>
+      <span class="rule" [id]="key+'-hint'">{{field[2]}}</span>
+      <div>
+        <input
+          #entry
+          [id]="key"
+          maxlength="60"
+          [disabled]="loading()"
+          autocomplete="off"
+          spellcheck="false"
+          [value]="draft()[key]"
+          (input)="edit(key,entry.value)"
+          [attr.aria-invalid]="!!issue"
+          [attr.aria-describedby]="key+'-hint '+key+'-detail'"
+        />
+        <div [id]="key+'-detail'">
+          @if(issue){
+          <p class="problem">{{issue}}</p>
+          } @if(draft()[key] !== original()[key]){
+          <p>Original · {{original()[key] || 'Em branco'}}</p>
+          }
+        </div>
+      </div>
+    </div>
+    } @empty {
+    <p class="empty">
+      Nenhum campo encontrado.
+      <button type="button" (click)="query.set('')">Limpar busca</button>
+    </p>
+    }
+  </div>
+  <footer>
+    <p>
+      Contrato edy.lab.v1 · Não há consulta a cadastros do ERP. O recibo
+      original permanece intacto.
+    </p>
+    <div class="tools">
+      <po-button
+        p-label="Restaurar"
+        [p-disabled]="loading() || !modified()"
+        (p-click)="reset()"
+      />
+      <po-button
+        class="primary"
+        p-label="Baixar cópia"
+        [p-disabled]="loading() || !!check().errors.size"
+        (p-click)="save()"
+      />
+    </div>
+  </footer>
+</main>

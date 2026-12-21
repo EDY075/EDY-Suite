@@ -29,6 +29,10 @@ CREATE TRIGGER IF NOT EXISTS monitor_note_link AFTER UPDATE OF status ON fiscal_
 BEGIN INSERT OR IGNORE INTO tasks(title,area,source,owner,created) VALUES('Conferir divergência da NF-e '||NEW.number,'fiscal','Fiscal #'||NEW.id,'Fiscal',NEW.updatedAt); END;`);
 }
 const eligible = (r: Actor["role"]) => areas.filter((a) => allowed(r, a));
+const taskScope = (role: Actor["role"]) =>
+  eligible(role).filter(
+    (area) => area !== "cases" && (area !== "hub" || role === "admin"),
+  );
 export function overview(
   db: DatabaseSync,
   a: Actor,
@@ -39,10 +43,7 @@ export function overview(
     .prepare(
       "SELECT * FROM tasks WHERE area IN (SELECT value FROM json_each(?)) AND (done IS NOT NULL)=? ORDER BY id DESC LIMIT 100",
     )
-    .all(
-      JSON.stringify(scope.filter((v) => v !== "hub" || a.role === "admin")),
-      q.done === "1" ? 1 : 0,
-    );
+    .all(JSON.stringify(taskScope(a.role)), q.done === "1" ? 1 : 0);
   const stats = db
     .prepare(
       `SELECT count(*) FILTER (WHERE status='confirmed') waiting,count(*) FILTER (WHERE status IN ('picked','reserved')) preparing,count(*) FILTER (WHERE status='shipped') transit,count(*) FILTER (WHERE status='delivered') delivered FROM orders`,
@@ -105,6 +106,7 @@ export function write(
   route: string,
   body: unknown,
 ) {
+  if (a.role === "viewer") throw new Problem(403, "Perfil de consulta.");
   if (route === "task") {
     const { title, area } = z
       .strictObject({
@@ -112,7 +114,7 @@ export function write(
         area: z.enum(areas),
       })
       .parse(body);
-    if (!allowed(a.role, area) || (a.role !== "admin" && area === "hub"))
+    if (!taskScope(a.role).includes(area))
       throw new Problem(403, "Área restrita.");
     return {
       id: Number(
@@ -134,9 +136,9 @@ export function write(
     if (
       !db
         .prepare(
-          "UPDATE tasks SET done=?,version=version+1 WHERE id=? AND version=? AND done IS NULL AND (area=? OR ?='admin' OR (area='batches' AND ? IN ('sales','tms')))",
+          "UPDATE tasks SET done=?,version=version+1 WHERE id=? AND version=? AND done IS NULL AND area IN (SELECT value FROM json_each(?))",
         )
-        .run(Date.now(), id, version, a.role, a.role, a.role).changes
+        .run(Date.now(), id, version, JSON.stringify(taskScope(a.role))).changes
     )
       throw new Problem(409, "Tarefa indisponível. Atualize a fila.");
     return { id };

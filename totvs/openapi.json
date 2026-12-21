@@ -1,0 +1,130 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EDY Protheus Lab · Contrato local de conferência",
+    "version": "1.0.0",
+    "description": "Rotas de referência no respectivo contexto REST. Todos os parâmetros são necessários para uma conferência válida. Omissão ou formato inválido retorna invalid. Ambiente de homologação a validar."
+  },
+  "paths": {
+    "/EDYADV/conferir": {
+      "get": {
+        "operationId": "legacyCheck",
+        "summary": "Conferir o valor de uma parcela em centavos",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/qtd"
+          },
+          {
+            "$ref": "#/components/parameters/unitario"
+          },
+          {
+            "$ref": "#/components/parameters/total"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conferência sem alteração do pedido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/edytl/conferir": {
+      "get": {
+        "operationId": "migratedCheck",
+        "summary": "Conferir o valor de uma parcela em centavos",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/qtd"
+          },
+          {
+            "$ref": "#/components/parameters/unitario"
+          },
+          {
+            "$ref": "#/components/parameters/total"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conferência sem alteração do pedido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "qtd": {
+        "name": "qtd",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,5}$"
+        },
+        "example": "4"
+      },
+      "unitario": {
+        "name": "unitario",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,5}$"
+        },
+        "example": "37500"
+      },
+      "total": {
+        "name": "total",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,11}$"
+        },
+        "example": "150000"
+      }
+    },
+    "schemas": {
+      "Result": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "const": "invalid"
+              }
+            },
+            "required": ["status"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": ["ok", "mismatch"]
+              },
+              "expected": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999998000001
+              }
+            },
+            "required": ["status", "expected"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  }
+}

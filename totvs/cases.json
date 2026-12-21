@@ -1,0 +1,171 @@
+[
+  {
+    "case": "sale",
+    "query": {
+      "qtd": "4",
+      "unitario": "37500",
+      "total": "150000"
+    },
+    "result": {
+      "status": "ok",
+      "expected": 150000
+    }
+  },
+  {
+    "case": "cent",
+    "query": {
+      "qtd": "4",
+      "unitario": "37500",
+      "total": "150001"
+    },
+    "result": {
+      "status": "mismatch",
+      "expected": 150000
+    }
+  },
+  {
+    "case": "extra",
+    "query": {
+      "qtd": "5",
+      "unitario": "37500",
+      "total": "150000"
+    },
+    "result": {
+      "status": "mismatch",
+      "expected": 187500
+    }
+  },
+  {
+    "case": "minimum",
+    "query": {
+      "qtd": "1",
+      "unitario": "1",
+      "total": "1"
+    },
+    "result": {
+      "status": "ok",
+      "expected": 1
+    }
+  },
+  {
+    "case": "maximum",
+    "query": {
+      "qtd": "999999",
+      "unitario": "999999",
+      "total": "999998000001"
+    },
+    "result": {
+      "status": "ok",
+      "expected": 999998000001
+    }
+  },
+  {
+    "case": "leading",
+    "query": {
+      "qtd": "04",
+      "unitario": "37500",
+      "total": "150000"
+    },
+    "result": {
+      "status": "invalid"
+    }
+  },
+  {
+    "case": "decimal",
+    "query": {
+      "qtd": "4",
+      "unitario": "375.00",
+      "total": "150000"
+    },
+    "result": {
+      "status": "invalid"
+    }
+  },
+  {
+    "case": "negative",
+    "query": {
+      "qtd": "-2",
+      "unitario": "37500",
+      "total": "150000"
+    },
+    "result": {
+      "status": "invalid"
+    }
+  },
+  {
+    "case": "zero",
+    "query": {
+      "qtd": "4",
+      "unitario": "37500",
+      "total": "0"
+    },
+    "result": {
+      "status": "invalid"
+    }
+  },
+  {
+    "case": "limit",
+    "query": {
+      "qtd": "1000000",
+      "unitario": "37500",
+      "total": "150000"
+    },
+    "result": {
+      "status": "invalid"
+    }
+  },
+  {
+    "case": "overflow",
+    "query": {
+      "qtd": "4",
+      "unitario": "37500",
+      "total": "1000000000000"
+    },
+    "result": {
+      "status": "invalid"
+    }
+  },
+  {
+    "case": "malformed",
+    "query": {
+      "qtd": "4",
+      "unitario": "1e4",
+      "total": "150000"
+    },
+    "result": {
+      "status": "invalid"
+    }
+  },
+  {
+    "case": "nonAscii",
+    "query": {
+      "qtd": "４",
+      "unitario": "37500",
+      "total": "150000"
+    },
+    "result": {
+      "status": "invalid"
+    }
+  },
+  {
+    "case": "space",
+    "query": {
+      "qtd": "4 ",
+      "unitario": "37500",
+      "total": "150000"
+    },
+    "result": {
+      "status": "invalid"
+    }
+  },
+  {
+    "case": "missing",
+    "query": {
+      "unitario": "37500",
+      "total": "150000"
+    },
+    "result": {
+      "status": "invalid"
+    }
+  }
+]

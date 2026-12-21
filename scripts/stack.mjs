@@ -7,6 +7,8 @@ const path = "secrets/users.json";
 const names = {
   admin: "Ana Ribeiro",
   viewer: "Bruno Lima",
+  manager: "Helena Costa",
+  finance: "Igor Nunes",
   sales: "Caio Rocha",
   lab: "Diana Silva",
   fiscal: "Estela Souza",

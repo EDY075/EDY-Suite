@@ -130,7 +130,11 @@ export function write(
   if (route === "cancel") {
     if (
       o.status !== "confirmed" ||
-      db.prepare("SELECT 1 FROM sales_outbox WHERE orderId=?").get(id)
+      db
+        .prepare(
+          "SELECT 1 FROM sales_outbox WHERE orderId=? UNION ALL SELECT 1 FROM eai_sales WHERE orderId=?",
+        )
+        .get(id, id)
     )
       throw new Problem(
         409,

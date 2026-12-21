@@ -54,3 +54,39 @@
     grid-template-columns: 1fr;
   }
 }
+.ctrl {
+  display: grid;
+  gap: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.ctrl dl,
+.ctrl dd {
+  margin: 0;
+}
+.ctrl dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 0.25rem 1.8rem;
+}
+.ctrl dl > div {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.8rem 0;
+}
+.ctrl :is(dt, p) {
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+.ctrl dd {
+  font-size: 1rem;
+  font-weight: 630;
+  font-variant-numeric: tabular-nums;
+}
+.ctrl h3 {
+  font-size: 1rem;
+  margin-top: 0.6rem;
+}
+.ctrl button {
+  white-space: normal;
+}

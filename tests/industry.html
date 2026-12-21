@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Teste isolado de produção</title>
+  </head>
+  <body>
+    <main id="sandbox"></main>
+    <script type="module">
+      import { createElement } from "react";
+      import { createRoot } from "react-dom/client";
+      import "../src/style.css";
+      import Industry from "../src/industry";
+      import { publicDb } from "../src/public-db";
+      import { base, seedBase } from "../server/base.ts";
+      import * as wms from "../server/wms.ts";
+      import * as production from "../server/industry.ts";
+
+      const { db } = await publicDb(true);
+      const actor = {
+        id: "factory",
+        name: "Responsável pela validação da linha de montagem",
+        role: "wms",
+      };
+      base(db);
+      seedBase(db);
+      wms.init(db);
+      production.init(db);
+      production.seed(db);
+      const api = async (path, data) => {
+        const url = new URL(path, location.origin),
+          action = url.pathname.split("/")[2];
+        if (!data)
+          return production.read(
+            db,
+            actor,
+            action,
+            Object.fromEntries(url.searchParams),
+          );
+        db.exec("BEGIN IMMEDIATE");
+        try {
+          const result = production.write(db, actor, action, data);
+          db.exec("COMMIT");
+          return result;
+        } catch (e) {
+          db.exec("ROLLBACK");
+          throw e;
+        }
+      };
+      if (location.search.includes("list")) {
+        for (let i = 0; i < 14; i++)
+          await api("/industry/plan", { center: "B", qty: 1, sku: "LEI-200" });
+      }
+      if (location.search.includes("viewer")) actor.role = "viewer";
+      createRoot(document.querySelector("#sandbox")).render(
+        createElement(Industry, {
+          api,
+          actor,
+          canWrite: actor.role === "wms",
+          tick: 0,
+          notify: () => {},
+          navigate: () => {},
+        }),
+      );
+    </script>
+  </body>
+</html>

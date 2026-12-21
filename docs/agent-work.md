@@ -27,3 +27,21 @@ A revisão do operador encontrou interpretações ambíguas, uma permissão ause
 ## Versão 0.4.0
 
 A coordenação integrou a publicação isolada da demonstração e a revisão do código. A equipe de temas atualizou as três paletas. A equipe de classificação reproduziu os conjuntos e entregou o adaptador em separado. Dois revisores examinaram os controles locais e o pacote estático. O vídeo preserva as edições anteriores.
+
+## Candidata 1.0
+
+O [prompt](../PROMPT-EDY-SUITE-1.0.md) orienta as dez entregas. A coordenação escreve nos arquivos compartilhados, no portal, em EAI e Flow, Security, Control Center e nos cenários. Integra a versão de demonstração, a suíte de testes e a revisão. A indústria depende dos produtos existentes. A fila externa e o Angular consomem contratos isolados.
+
+- ECC indústria mantém server/industry.ts, src/industry.*, tests/industry* e docs/industry.md.
+- ECC Protheus mantém totvs/, docs/protheus-v1.md e tests/totvs*. Inclui Angular, PO UI, dicionário, TL++, AdvPL e Test Lab Python.
+- ECC infraestrutura mantém infra/v1/, docs/infra-v1.md e tests/infra-v1*. Inclui telemetria, fila, identidade, Terraform e k6.
+- Nas ondas seguintes, a coordenação redistribui assistente, validação independente e filme privado conforme disponibilidade.
+A segunda frente do especialista Protheus é o assistente. Responde por server/knowledge.ts, server/operator.ts, server/jobs.ts, server/hub.ts, server/analysis.ts, scripts/mcp*, tests/assistant-v1*, docs/assistente-v1.md e src/copilot.tsx. Integração no pacote e caminhos de deploy permanecem com a coordenação.
+A equipe de Indústria assume também a composição do vídeo em brag-output-2026-12-21-193139, com a narração ou alternativa entregue pela coordenação. A infraestrutura assume o contrato Pact em infra/pact/ após o ensaio de restauração.
+A revisão independente de segurança verifica as alterações de código da versão candidata e os arquivos de entrega, em modo de leitura, sem acessar credenciais.
+A equipe de Protheus também cria o BPMN e o exemplo de contrato de processo em totvs/flow/, além de docs/flow-v1.md e tests/flow-bpmn.test.ts. A coordenação valida as decisões, o JSON e o comportamento HTTP.
+A validação independente do portal usa tests/matrix-v1.mjs, docs/matriz-v1.md e .cache/matrix-v1/ para conferir os novos estados responsivos. A coordenação resolve eventuais falhas.
+
+### Integração da candidata
+
+O módulo industrial foi aprovado no ensaio de parada e integrado ao estoque. O inspetor recebeu um recibo do laboratório e o processo BPMN foi comparado com as decisões de compras. A fila passou pelo provedor Pact e pela indisponibilidade do RabbitMQ. A revisão independente encontrou riscos de cancelamento tardio, divergência de vínculo, visibilidade e métricas. As correções foram testadas. A revisão de interface encontrou a perda do rascunho de compra, a paginação entre abas e a sobreposição de um aviso no celular. A nova matriz foi executada após os ajustes. Evidências, limites e comandos em [Entrega 1.0](entrega-v1.md).

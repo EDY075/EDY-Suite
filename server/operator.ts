@@ -12,6 +12,8 @@ import {
 } from "../shared.ts";
 import type { Step } from "../scenario.ts";
 import * as lab from "./lab.ts";
+import { retrieve } from "./knowledge.ts";
+import { report as riskReport } from "./analysis.ts";
 
 type Link = {
   label: string;
@@ -24,6 +26,7 @@ type Link = {
 export type Plan = {
   answer: string;
   links: Link[];
+  evidence?: { heading: string; items: string[]; note?: string };
   action?: {
     area: Area;
     route: string;
@@ -37,6 +40,9 @@ export type Plan = {
 const fold = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const aliases: [Area, RegExp][] = [
+  ["cases", /\b(ensaios|simulacoes)\b/],
+  ["exchange", /\b(flow|eai|compras)\b/],
+  ["industry", /\b(industria|fabrica|pcp|mrp|producao)\b/],
   ["scenario", /\b(ecossistema|percurso|simulacao|demonstracao)\b/],
   ["ops", /\b(monitoramento|integracoes|auditoria|falhas|operacoes)\b/],
   ["batches", /\b(agrupados?|grupos?|parcelas?|devolucao|devolucoes)\b/],
@@ -53,6 +59,9 @@ const aliases: [Area, RegExp][] = [
 ];
 const identify = (s: string) => aliases.find(([, re]) => re.test(s))?.[0];
 const examples: Partial<Record<Area, string>> = {
+  industry: "Abrir indústria",
+  exchange: "Abrir Flow",
+  cases: "Abrir simulações",
   scenario: "Iniciar percurso com atraso",
   ops: "Falhas de acesso",
   sales: "Pedidos do cliente Horizonte",
@@ -174,10 +183,11 @@ export function plan(
   context?: number,
 ): Plan | undefined {
   const can = (area: Area) =>
-    allowed(actor.role, area) && (area !== "scenario" || simulation);
+    allowed(actor.role, area) &&
+    (!["scenario", "cases"].includes(area) || simulation);
   const write = (area: Area) => actor.role !== "viewer" && can(area);
   const taskArea = (area: Area) =>
-    can(area) && (area !== "hub" || actor.role === "admin");
+    can(area) && area !== "cases" && (area !== "hub" || actor.role === "admin");
   const prepare = (
     area: Area,
     route: string,
@@ -192,6 +202,28 @@ export function plan(
   const phrase = fold(raw)
     .replace(/[.!?]+$/, "")
     .replace(/^(?:por favor,? |pode |voce pode |quero |preciso )+/, "");
+  if (
+    /^(?:abrir|criar|abrir os|abrir as|criar as) (?:tarefas|chamados) do relatorio de riscos$/.test(
+      phrase,
+    )
+  )
+    return riskReport(db, actor, true);
+  if (
+    /^(?:(?:gerar|gere|ver|mostrar|analisar|analise) (?:o )?)?(?:relatorio de riscos|diagnostico operacional|anomalias de estoque|riscos operacionais|inconsistencias financeiras)$/.test(
+      phrase,
+    ) ||
+    /^verifique (?:quais )?(?:os )?pedidos (?:estao )?(?:em atraso|atrasados)\b/.test(
+      phrase,
+    )
+  )
+    return riskReport(db, actor);
+  if (
+    /^(?:como (?:funciona[m]?|fazer|posso|eu|reservar|separar|criar|registrar|aprovar|importar|conferir|devolver|simular|emitir|restaurar|verificar|corrigir|reprocessar|usar|abrir|acompanhar|fabricar)|explique|documentacao|buscar no guia|guia)\b/.test(
+      phrase,
+    ) &&
+    !/^(?:como funciona o assistente)$/.test(phrase)
+  )
+    return retrieve(actor, phrase, simulation);
   const main = phrase.split(":")[0].trim();
   const tail = raw.includes(":") ? raw.slice(raw.indexOf(":") + 1).trim() : "";
   const active = (
@@ -223,11 +255,17 @@ export function plan(
           ? "Posso buscar registros e abrir as telas disponíveis para consulta."
           : "Posso localizar registros, abrir painéis e preparar uma ação por vez. Confira o resumo antes de confirmar. Para anexar arquivos, use a tela de origem.",
       links: visible.map((a) => open(a)),
-      choices: visible.flatMap((a) =>
-        examples[a] && (actor.role !== "viewer" || a !== "lab")
-          ? [examples[a]!]
-          : [],
-      ),
+      choices: [
+        "Como funcionam as tarefas?",
+        ...(["admin", "wms", "tms", "fiscal", "viewer"].includes(actor.role)
+          ? ["Relatório de riscos"]
+          : []),
+        ...visible.flatMap((a) =>
+          examples[a] && (actor.role !== "viewer" || a !== "lab")
+            ? [examples[a]!]
+            : [],
+        ),
+      ],
     };
   }
   if (
@@ -931,7 +969,7 @@ export function plan(
     );
   if (
     nav &&
-    /\b(connect|flow|enterprise|crm|help ?desk)\b/.test(phrase) &&
+    /\b(connect|enterprise|crm|help ?desk)\b/.test(phrase) &&
     can("scenario") &&
     !id
   )

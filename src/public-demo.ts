@@ -1,3 +1,5 @@
+import { runCase } from "../server/cases";
+import { control, measure } from "../server/control";
 import { publicDb } from "./public-db";
 import { base, seedBase } from "../server/base";
 import { atomic, modules, change } from "../server/domain";
@@ -29,7 +31,7 @@ async function create() {
   );
   const model = { predict: async () => null, close: () => {} };
   const decisions = new Map<string, { signature: string; result: unknown }>();
-  return async (path: string, data?: unknown, key?: string) => {
+  const run = async (path: string, data?: unknown, key?: string) => {
     if (path === "/session") return { actor, demo: true, simulation: true };
     if (path === "/hub/services") return [];
     if (path === "/hub/jobs") return queue.history(db, actor);
@@ -54,6 +56,19 @@ async function create() {
       throw new Problem(403, "Indisponível na demonstração pública.");
     const q = Object.fromEntries(url.searchParams);
     if (data === undefined) {
+      if (area === "cases" && route === "run")
+        return runCase((await publicDb(true)).db, q);
+      if (area === "cases") throw new Problem(404, "Ensaio desconhecido.");
+      if (area === "ops" && route === "control")
+        return control(db, actor, {
+          sessions: null,
+          mfa: null,
+          oidc: false,
+          memory: null,
+          uptime: null,
+          backup: null,
+          storage: "tab",
+        });
       if (area === "ops") return ops.overview(db, actor, q);
       if (area === "hub") return hub.overview(db, actor, q);
       return modules[area].read(db, actor, route, q);
@@ -70,6 +85,25 @@ async function create() {
     const result = atomic(db, () => change(db, actor, area, route, data, true));
     if (key) decisions.set(key, { signature, result });
     return result;
+  };
+  return async (path: string, data?: unknown, key?: string) => {
+    const start = performance.now();
+    try {
+      const value = await run(path, data, key);
+      measure(db, performance.now() - start, 200);
+      return value;
+    } catch (e) {
+      measure(
+        db,
+        performance.now() - start,
+        e instanceof Problem
+          ? e.status
+          : e instanceof Error && e.name === "ZodError"
+            ? 400
+            : 500,
+      );
+      throw e;
+    }
   };
 }
 const instance = create();

@@ -316,5 +316,15 @@ export function identity(
       }
     });
   }
-  return { actor };
+  function active(tenant?: string) {
+    prune();
+    const matching = Array.from(sessions.values()).filter(
+      (s) => s.actor.tenant === tenant,
+    );
+    return {
+      count: matching.length,
+      accounts: new Set(matching.map((s) => s.actor.id)).size,
+    };
+  }
+  return { actor, active };
 }

@@ -145,7 +145,10 @@ function inspect(row: LabOrder): LabRow {
     snapshot: original ? JSON.parse(original) : null,
   };
 }
-function get(db: DatabaseSync, ctx: z.infer<typeof scope> & { id: number }) {
+export function get(
+  db: DatabaseSync,
+  ctx: z.infer<typeof scope> & { id: number },
+) {
   const row = db
     .prepare("SELECT " + cols + " " + from + " WHERE o.id=?")
     .get(ctx.company, ctx.branch, ctx.id) as LabOrder | undefined;

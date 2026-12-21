@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_EDY" targetNamespace="urn:edy:flow:1">
+  <bpmn:process id="EdyPurchase" name="EDY Flow · Compras" isExecutable="false">
+    <bpmn:documentation>Prazo de 24 horas por etapa pendente. Toda recusa exige motivo. Em instalação autenticada, autor, gestor e financeiro são distintos. A aprovação final e o registro do evento são atômicos.</bpmn:documentation>
+    <bpmn:laneSet id="Roles">
+      <bpmn:lane id="Requester" name="Solicitação">
+        <bpmn:flowNodeRef>Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Request</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="ManagerLane" name="Gestão">
+        <bpmn:flowNodeRef>Manager</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Management</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RejectM</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Threshold</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Enqueue</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="FinanceLane" name="Financeiro">
+        <bpmn:flowNodeRef>Finance</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Financial</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RejectF</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="OperatorLane" name="Integração EAI">
+        <bpmn:flowNodeRef>Dispatch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Outcome</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Complete</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Inspect</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Retry</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Necessidade">
+      <bpmn:outgoing>Submit</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Request" name="Solicitar compra">
+      <bpmn:incoming>Submit</bpmn:incoming>
+      <bpmn:outgoing>Pending</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Manager" name="Analisar pela gestão">
+      <bpmn:incoming>Pending</bpmn:incoming>
+      <bpmn:outgoing>ManagementChoice</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Management" name="Aprovada?" gatewayDirection="Diverging">
+      <bpmn:incoming>ManagementChoice</bpmn:incoming>
+      <bpmn:outgoing>ManagerDenied</bpmn:outgoing>
+      <bpmn:outgoing>ManagerApproved</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="RejectM" name="Recusada pela gestão">
+      <bpmn:incoming>ManagerDenied</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Threshold" name="Acima de R$ 5.000?" gatewayDirection="Diverging">
+      <bpmn:incoming>ManagerApproved</bpmn:incoming>
+      <bpmn:outgoing>WithinLimit</bpmn:outgoing>
+      <bpmn:outgoing>OverLimit</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Finance" name="Analisar pelo financeiro">
+      <bpmn:incoming>OverLimit</bpmn:incoming>
+      <bpmn:outgoing>FinanceChoice</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Financial" name="Aprovada?" gatewayDirection="Diverging">
+      <bpmn:incoming>FinanceChoice</bpmn:incoming>
+      <bpmn:outgoing>FinanceDenied</bpmn:outgoing>
+      <bpmn:outgoing>FinanceApproved</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="RejectF" name="Recusada pelo financeiro">
+      <bpmn:incoming>FinanceDenied</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Join" gatewayDirection="Converging">
+      <bpmn:incoming>WithinLimit</bpmn:incoming>
+      <bpmn:incoming>FinanceApproved</bpmn:incoming>
+      <bpmn:outgoing>Queue</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Enqueue" name="Aprovar e gravar na fila EAI">
+      <bpmn:incoming>Queue</bpmn:incoming>
+      <bpmn:outgoing>PendingDispatch</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Dispatch" name="Enviar ao destino simulado">
+      <bpmn:incoming>PendingDispatch</bpmn:incoming>
+      <bpmn:incoming>Replay</bpmn:incoming>
+      <bpmn:outgoing>Attempt</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Outcome" name="Resultado" gatewayDirection="Diverging">
+      <bpmn:incoming>Attempt</bpmn:incoming>
+      <bpmn:outgoing>Receipt</bpmn:outgoing>
+      <bpmn:outgoing>ConfirmationLost</bpmn:outgoing>
+      <bpmn:outgoing>Offline</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="Complete" name="Recibo confirmado">
+      <bpmn:incoming>Receipt</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Inspect" name="Conferir registro no destino">
+      <bpmn:incoming>ConfirmationLost</bpmn:incoming>
+      <bpmn:outgoing>Resubmit</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Retry" name="Retomar com a mesma chave">
+      <bpmn:incoming>Offline</bpmn:incoming>
+      <bpmn:incoming>Resubmit</bpmn:incoming>
+      <bpmn:outgoing>Replay</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Submit" sourceRef="Start" targetRef="Request"/>
+    <bpmn:sequenceFlow id="Pending" sourceRef="Request" targetRef="Manager"/>
+    <bpmn:sequenceFlow id="ManagementChoice" sourceRef="Manager" targetRef="Management"/>
+    <bpmn:sequenceFlow id="ManagerDenied" sourceRef="Management" targetRef="RejectM" name="Não">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">managerApproved = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="ManagerApproved" sourceRef="Management" targetRef="Threshold" name="Sim">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">managerApproved = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="WithinLimit" sourceRef="Threshold" targetRef="Join" name="Não">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">cents &lt;= 500000</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="OverLimit" sourceRef="Threshold" targetRef="Finance" name="Sim">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">cents &gt; 500000</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="FinanceChoice" sourceRef="Finance" targetRef="Financial"/>
+    <bpmn:sequenceFlow id="FinanceDenied" sourceRef="Financial" targetRef="RejectF" name="Não">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">financeApproved = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="FinanceApproved" sourceRef="Financial" targetRef="Join" name="Sim">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">financeApproved = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Queue" sourceRef="Join" targetRef="Enqueue"/>
+    <bpmn:sequenceFlow id="PendingDispatch" sourceRef="Enqueue" targetRef="Dispatch"/>
+    <bpmn:sequenceFlow id="Attempt" sourceRef="Dispatch" targetRef="Outcome"/>
+    <bpmn:sequenceFlow id="Receipt" sourceRef="Outcome" targetRef="Complete" name="Confirmado">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">state = 'confirmed'</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="ConfirmationLost" sourceRef="Outcome" targetRef="Inspect" name="Sem confirmação">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">state = 'unknown'</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Offline" sourceRef="Outcome" targetRef="Retry" name="Indisponível">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">state = 'offline'</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Resubmit" sourceRef="Inspect" targetRef="Retry"/>
+    <bpmn:sequenceFlow id="Replay" sourceRef="Retry" targetRef="Dispatch"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="EdyPurchase">
+      <bpmndi:BPMNShape id="DI_Requester" bpmnElement="Requester" isHorizontal="true"><dc:Bounds x="30" y="30" width="1450" height="120"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_ManagerLane" bpmnElement="ManagerLane" isHorizontal="true"><dc:Bounds x="30" y="150" width="1450" height="230"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_FinanceLane" bpmnElement="FinanceLane" isHorizontal="true"><dc:Bounds x="30" y="380" width="1450" height="220"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_OperatorLane" bpmnElement="OperatorLane" isHorizontal="true"><dc:Bounds x="30" y="600" width="1450" height="430"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Start" bpmnElement="Start"><dc:Bounds x="120" y="72" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Request" bpmnElement="Request"><dc:Bounds x="235" y="52" width="150" height="76"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Manager" bpmnElement="Manager"><dc:Bounds x="235" y="193" width="150" height="78"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Management" bpmnElement="Management" isMarkerVisible="true"><dc:Bounds x="455" y="207" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="432" y="169" width="100" height="24"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_RejectM" bpmnElement="RejectM"><dc:Bounds x="462" y="320" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="508" y="327" width="140" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Threshold" bpmnElement="Threshold" isMarkerVisible="true"><dc:Bounds x="665" y="207" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="616" y="166" width="148" height="36"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Finance" bpmnElement="Finance"><dc:Bounds x="615" y="419" width="150" height="78"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Financial" bpmnElement="Financial" isMarkerVisible="true"><dc:Bounds x="875" y="433" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="846" y="400" width="108" height="24"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_RejectF" bpmnElement="RejectF"><dc:Bounds x="882" y="536" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="929" y="542" width="145" height="30"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Join" bpmnElement="Join" isMarkerVisible="true"><dc:Bounds x="1095" y="207" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Enqueue" bpmnElement="Enqueue"><dc:Bounds x="1205" y="193" width="150" height="78"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Dispatch" bpmnElement="Dispatch"><dc:Bounds x="1201" y="648" width="158" height="78"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Outcome" bpmnElement="Outcome" isMarkerVisible="true"><dc:Bounds x="1045" y="662" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1014" y="622" width="112" height="25"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Complete" bpmnElement="Complete"><dc:Bounds x="802" y="669" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="743" y="716" width="154" height="25"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Inspect" bpmnElement="Inspect"><dc:Bounds x="998" y="782" width="144" height="76"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DI_Retry" bpmnElement="Retry"><dc:Bounds x="1201" y="913" width="158" height="76"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DI_Submit" bpmnElement="Submit">
+        <di:waypoint x="156" y="90"/>
+        <di:waypoint x="235" y="90"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Pending" bpmnElement="Pending">
+        <di:waypoint x="310" y="128"/>
+        <di:waypoint x="310" y="193"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_ManagementChoice" bpmnElement="ManagementChoice">
+        <di:waypoint x="385" y="232"/>
+        <di:waypoint x="455" y="232"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_ManagerDenied" bpmnElement="ManagerDenied">
+        <di:waypoint x="480" y="257"/>
+        <di:waypoint x="480" y="320"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="488" y="272" width="48" height="20"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_ManagerApproved" bpmnElement="ManagerApproved">
+        <di:waypoint x="505" y="232"/>
+        <di:waypoint x="665" y="232"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="555" y="204" width="50" height="20"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_WithinLimit" bpmnElement="WithinLimit">
+        <di:waypoint x="715" y="232"/>
+        <di:waypoint x="1095" y="232"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="812" y="200" width="56" height="20"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_OverLimit" bpmnElement="OverLimit">
+        <di:waypoint x="690" y="257"/>
+        <di:waypoint x="690" y="419"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="705" y="290" width="46" height="20"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_FinanceChoice" bpmnElement="FinanceChoice">
+        <di:waypoint x="765" y="458"/>
+        <di:waypoint x="875" y="458"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_FinanceDenied" bpmnElement="FinanceDenied">
+        <di:waypoint x="900" y="483"/>
+        <di:waypoint x="900" y="536"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="914" y="496" width="48" height="22"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_FinanceApproved" bpmnElement="FinanceApproved">
+        <di:waypoint x="925" y="458"/>
+        <di:waypoint x="1120" y="458"/>
+        <di:waypoint x="1120" y="257"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="976" y="427" width="46" height="22"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Queue" bpmnElement="Queue">
+        <di:waypoint x="1145" y="232"/>
+        <di:waypoint x="1205" y="232"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_PendingDispatch" bpmnElement="PendingDispatch">
+        <di:waypoint x="1280" y="271"/>
+        <di:waypoint x="1280" y="648"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Attempt" bpmnElement="Attempt">
+        <di:waypoint x="1201" y="687"/>
+        <di:waypoint x="1095" y="687"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Receipt" bpmnElement="Receipt">
+        <di:waypoint x="1045" y="687"/>
+        <di:waypoint x="838" y="687"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="886" y="652" width="112" height="22"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_ConfirmationLost" bpmnElement="ConfirmationLost">
+        <di:waypoint x="1070" y="712"/>
+        <di:waypoint x="1070" y="782"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="929" y="729" width="135" height="29"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Offline" bpmnElement="Offline">
+        <di:waypoint x="1058" y="700"/>
+        <di:waypoint x="946" y="812"/>
+        <di:waypoint x="946" y="951"/>
+        <di:waypoint x="1201" y="951"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="980" y="913" width="112" height="22"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Resubmit" bpmnElement="Resubmit">
+        <di:waypoint x="1070" y="858"/>
+        <di:waypoint x="1070" y="900"/>
+        <di:waypoint x="1280" y="900"/>
+        <di:waypoint x="1280" y="913"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DI_Replay" bpmnElement="Replay">
+        <di:waypoint x="1359" y="951"/>
+        <di:waypoint x="1420" y="951"/>
+        <di:waypoint x="1420" y="687"/>
+        <di:waypoint x="1359" y="687"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

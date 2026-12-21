@@ -1,0 +1,88 @@
+.simLab {
+  display: grid;
+  grid-template-columns: minmax(14rem, 30%) 1fr;
+  overflow-wrap: anywhere;
+}
+.simChoices {
+  padding: 0.7rem;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.simChoices button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: var(--corner);
+  min-height: 2.8rem;
+  padding: 0.7rem 0.85rem;
+  font-weight: 550;
+}
+.simChoices button:hover {
+  background: var(--hover);
+}
+.simChoices button[aria-pressed="true"],
+.simProof {
+  background: var(--soft);
+  color: var(--accent);
+}
+.simLab section {
+  padding: clamp(1rem, 3vw, 3.25rem);
+  align-self: start;
+  max-width: 50rem;
+}
+.simLab section h2 {
+  font-size: clamp(1.35rem, 2vw, 2rem);
+  margin: 0.55rem 0;
+}
+.simLab section p,
+.simLab li {
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+.simLab button {
+  white-space: normal;
+  max-width: 100%;
+}
+.simLab section button {
+  margin-top: 1.25rem;
+}
+.simLab ol {
+  padding: 0;
+  margin: 1.5rem 0 1rem;
+  list-style: none;
+}
+.simLab li {
+  border-top: 1px solid var(--line);
+  padding: 0.85rem 0;
+}
+.simProof {
+  border-radius: var(--corner);
+  padding: 1.1rem;
+}
+.simProof p {
+  margin-top: 0.25rem;
+  color: inherit;
+}
+.simChoices svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+@media (max-width: 800px) {
+  .simLab {
+    display: flex;
+    flex-direction: column;
+  }
+  .simChoices {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .simChoices button {
+    padding: 0.55rem;
+    font-size: 0.8rem;
+  }
+}

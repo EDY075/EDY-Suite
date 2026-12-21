@@ -10,6 +10,7 @@ import {
 import type { Run } from "../scenario.ts";
 import { plan, type Plan } from "./operator.ts";
 import { atomic } from "./domain.ts";
+import { createTasks } from "./analysis.ts";
 import type { openStores } from "./tenants.ts";
 
 type Action = NonNullable<Plan["action"]>;
@@ -36,6 +37,7 @@ type Writer = (
 ) => { id?: number };
 const routes = new Set([
   "hub/task",
+  "hub/diagnose",
   "hub/finish",
   "scenario/start",
   "scenario/advance",
@@ -70,6 +72,7 @@ export function jobs(
 ) {
   const timers = new Map<string, NodeJS.Timeout>();
   const owners = new Map(users.map((a) => [a.id, a]));
+  const contextByAccount = new Map<string, { order: number; until: number }>();
   function check(a: Actor, c: Command) {
     if (
       a.role === "viewer" ||
@@ -79,8 +82,49 @@ export function jobs(
     )
       throw new Problem(403, "Sem permissão para executar esta ação.");
   }
-  function prepare(db: DatabaseSync, a: Actor, body: unknown) {
+  function prepare(
+    db: DatabaseSync,
+    a: Actor,
+    body: unknown,
+  ):
+    | (Omit<Plan, "action"> & { proposal?: { id: string; label: string } })
+    | undefined {
     const { text, context } = input.parse(body);
+    const key = JSON.stringify([a.tenant ?? "default", a.id, a.role]);
+    const phrase = text
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .replace(/[.!?]+$/, "");
+    if (phrase === "esquecer contexto") {
+      contextByAccount.delete(key);
+      return { answer: "Contexto do pedido removido.", links: [] };
+    }
+    if (phrase === "consultar ultimo pedido" || phrase === "retomar pedido") {
+      const cached = contextByAccount.get(key);
+      if (!cached || cached.until < Date.now()) {
+        contextByAccount.delete(key);
+        return {
+          answer:
+            "Nenhum pedido lembrado. Use “Lembrar PV-00001” para guardar uma referência por 15 minutos.",
+          links: [],
+        };
+      }
+      return plan(db, a, "PV-" + cached.order, simulation);
+    }
+    const remember = phrase.match(/^lembrar (?:pedido )?pv-(\d{1,9})$/);
+    if (remember) {
+      const order = Number(remember[1]);
+      if (!order || !db.prepare("SELECT 1 FROM orders WHERE id=?").get(order))
+        return { answer: "Pedido não encontrado.", links: [] };
+      contextByAccount.set(key, { order, until: Date.now() + 900000 });
+      return {
+        answer:
+          "Referência guardada por até 15 minutos para sua conta nesta empresa. Ações continuam exigindo indicação do pedido.",
+        links: [],
+        choices: ["Retomar pedido", "Esquecer contexto"],
+      };
+    }
     const sequence = script.test(text);
     const p: Plan | undefined = sequence
       ? {
@@ -139,7 +183,10 @@ export function jobs(
       .prepare(
         "SELECT id,state,label,message,link,updated FROM assistant_jobs WHERE actor=? AND role=? AND state<>'draft' ORDER BY state='queued' DESC,updated DESC,rowid DESC LIMIT 20",
       )
-      .all(a.id, a.role);
+      .all(a.id, a.role) as Pick<
+      RecordRow,
+      "id" | "state" | "label" | "message" | "link" | "updated"
+    >[];
     return rows.map(({ link, ...r }) => ({
       ...r,
       link: JSON.parse(String(link)) as Link,
@@ -167,11 +214,16 @@ export function jobs(
             );
           const cmd = JSON.parse(job.command) as Command;
           check(a, cmd);
-          const result = write(db, a, cmd.area, cmd.route, cmd.body);
+          const diagnostic = cmd.area === "hub" && cmd.route === "diagnose";
+          const count = diagnostic ? createTasks(db, a, cmd.body) : 0;
+          const result = diagnostic
+            ? {}
+            : write(db, a, cmd.area, cmd.route, cmd.body);
           let state = "done",
             message = "Operação concluída",
             link = JSON.parse(job.link) as Link;
-          if (cmd.area === "scenario") {
+          if (diagnostic) message = "Tarefas criadas na Central · " + count;
+          else if (cmd.area === "scenario") {
             const run = result as Run,
               last = run.events.at(-1)!;
             link = {
@@ -289,6 +341,8 @@ export function jobs(
       queue(db, String(r.id));
   }
   const cleanup = setInterval(() => {
+    for (const [key, value] of contextByAccount)
+      if (value.until < Date.now()) contextByAccount.delete(key);
     for (const db of databases) {
       try {
         prune(db);
@@ -304,6 +358,7 @@ export function jobs(
     confirm,
     close() {
       clearInterval(cleanup);
+      contextByAccount.clear();
       for (const t of timers.values()) clearTimeout(t);
       timers.clear();
     },

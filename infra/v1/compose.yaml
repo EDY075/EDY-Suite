@@ -1,0 +1,128 @@
+name: edy-v1
+
+x-service: &base
+  security_opt: [no-new-privileges:true]
+  pids_limit: 384
+  logging:
+    driver: local
+    options: { max-size: "8m", max-file: "2" }
+
+services:
+  db:
+    <<: *base
+    image: postgres:18.6@sha256:74935e72241653ca55e0414067e6d8763aceb8a810eb51b452253ec3dcfc4336
+    environment:
+      POSTGRES_DB: edy
+      POSTGRES_PASSWORD_FILE: /run/secrets/root
+    secrets: [root, database]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./schema.sql:/docker-entrypoint-initdb.d/01.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "edy"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  cache:
+    <<: *base
+    image: redis:7-alpine@sha256:c5d34a98396a4775e223c74e929162c35c5a2182901ba26b50ade939941ce14b
+    command: ["redis-server", "/run/secrets/redis-config"]
+    secrets: [redis-config]
+    tmpfs: [/data]
+  broker:
+    <<: *base
+    image: rabbitmq:4-alpine@sha256:7238c0fb55d0f18f338b675113e8d09222a2bf9749cd3bccc74e88a8fae99151
+    hostname: edy-broker
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+      - ./.cache/broker.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    environment:
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+  identity:
+    <<: *base
+    image: quay.io/keycloak/keycloak:26.5.6@sha256:8d44614c74798322c4e07fbe0ecb15cfbb5879d69b484628555f58ade06f0d8c
+    command: ["start-dev", "--import-realm", "--hostname=http://127.0.0.1:3462"]
+    environment:
+      JAVA_OPTS_KC_HEAP: "-Xms96m -Xmx512m"
+    volumes:
+      - ./.cache/edy-realm.json:/opt/keycloak/data/import/edy-realm.json:ro
+    ports: ["127.0.0.1:3462:8080"]
+  collector:
+    <<: *base
+    image: otel/opentelemetry-collector-contrib:0.149.0@sha256:0fba96233274f6d665ac8831ad99dfe6479a9a20459f6e2719c0d20945773b46
+    command: ["--config=/etc/otel-edy.yaml"]
+    volumes: ["./collector.yaml:/etc/otel-edy.yaml:ro"]
+  metrics:
+    <<: *base
+    image: prom/prometheus:v3.13.7@sha256:51c6c8c4b7866c76507995b1a16559e32ea8e96a75f77aba60d681ff40a973b9
+    command: ["--config.file=/etc/prometheus/edy.yaml","--storage.tsdb.retention.time=24h"]
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/edy.yaml:ro
+      - metricsdata:/prometheus
+  grafana:
+    <<: *base
+    image: grafana/grafana:12.4.17@sha256:dd99fc996790aa7d70afa503d81df867f5be799277f5b63386a3e94b6f17181b
+    ports: ["127.0.0.1:3463:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    secrets: [grafana]
+    volumes:
+      - ./grafana:/etc/grafana/provisioning:ro
+      - ./.cache/dashboard.json:/dash/edy.json:ro
+      - grafanadata:/var/lib/grafana
+  bridge:
+    <<: *base
+    build: ./service
+    ports: ["127.0.0.1:3461:3000"]
+    restart: "on-failure:5"
+    depends_on:
+      db: {condition: service_healthy}
+      broker: {condition: service_healthy}
+      cache: {condition: service_started}
+      identity: {condition: service_started}
+      collector: {condition: service_started}
+    cap_drop: [ALL]
+    read_only: true
+    secrets: [database, broker, cache]
+  load:
+    <<: *base
+    profiles: [bench]
+    image: grafana/k6:1.6.1@sha256:a5ad6bc089a08d77c3ec49f3db8c6fa7a148e4073efcac44c675dbaf3568d8e1
+    command: ["run","--no-usage-report","/bench.js"]
+    volumes: ["./bench.js:/bench.js:ro"]
+    secrets: [client]
+  terraform:
+    <<: *base
+    profiles: [provision]
+    image: hashicorp/terraform:1.14.7@sha256:880e7eeb8da8be56de88fbcd2576b5776f140a829c60e22154c2e43d67564c4e
+    network_mode: none
+    working_dir: /work
+    environment: { CHECKPOINT_DISABLE: "1" }
+    volumes:
+      - ./provision:/work:ro
+      - ./.cache/terraform:/state
+
+secrets:
+  root: { file: ./.cache/root }
+  database: { file: ./.cache/database }
+  broker: { file: ./.cache/broker }
+  cache: { file: ./.cache/cache }
+  redis-config: { file: ./.cache/redis.conf }
+  grafana: { file: ./.cache/grafana }
+  client: { file: ./.cache/client }
+
+volumes:
+  pgdata:
+  rabbitdata:
+  metricsdata:
+  grafanadata:

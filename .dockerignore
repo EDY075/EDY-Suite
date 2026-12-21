@@ -14,6 +14,14 @@
 !server/**
 !scripts/
 !scripts/backup.mjs
+!totvs/
+totvs/**
+!totvs/package*.json
+!totvs/angular.json
+!totvs/tsconfig.json
+!totvs/mount.mjs
+!totvs/src/
+!totvs/src/**
 **/.env*
 **/*.pem
 **/*.key

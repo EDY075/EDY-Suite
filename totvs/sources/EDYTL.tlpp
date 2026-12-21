@@ -1,0 +1,45 @@
+#Include "tlpp-core.th"
+#Include "tlpp-rest.th"
+
+// Recebe inteiros decimais como texto e retorna apenas o resultado da conferencia.
+@Get("/edytl/conferir")
+User Function EdyCheck()
+    Local jInput := oRest:getQueryRequest()
+    Local jResult := JsonObject():New()
+    Local nUnits := 0 As Numeric
+    Local nPrice := 0 As Numeric
+    Local nTotal := 0 As Numeric
+    Local nExpected := 0 As Numeric
+
+    If jInput <> Nil
+        nUnits := ParseNum(jInput["qtd"], 6)
+        nPrice := ParseNum(jInput["unitario"], 6)
+        nTotal := ParseNum(jInput["total"], 12)
+    EndIf
+    jResult["status"] := "invalid"
+    If nUnits > 0 .And. nPrice > 0 .And. nTotal > 0
+        nExpected := nUnits * nPrice
+        jResult["expected"] := nExpected
+        jResult["status"] := IIf(nExpected == nTotal, "ok", "mismatch")
+    EndIf
+    oRest:setResponse(jResult:ToJson())
+Return
+
+Static Function ParseNum(xValue, nMax As Numeric) As Numeric
+    Local nValue := 0 As Numeric
+    Local nIndex := 0 As Numeric
+    Local nDigit := 0 As Numeric
+    If ValType(xValue) <> "C"
+        Return 0
+    EndIf
+    If Len(xValue) == 0 .Or. Len(xValue) > nMax .Or. Left(xValue, 1) == "0"
+        Return 0
+    EndIf
+    For nIndex := 1 To Len(xValue)
+        nDigit := Asc(SubStr(xValue, nIndex, 1)) - 48
+        If nDigit < 0 .Or. nDigit > 9
+            Return 0
+        EndIf
+        nValue := nValue * 10 + nDigit
+    Next nIndex
+Return nValue

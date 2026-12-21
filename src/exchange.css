@@ -1,0 +1,90 @@
+.fx {
+  overflow-wrap: anywhere;
+}
+.fxCols {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.fxCols > :first-child:not(:only-child) {
+  background: var(--hover);
+  flex: 1 1 17rem;
+  padding: var(--space);
+  border-radius: var(--corner);
+}
+.fxCols > :last-child {
+  flex: 3 1 27rem;
+  padding: var(--space);
+}
+.fx article {
+  border-top: 1px solid var(--line);
+  padding: 1rem 0;
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+.fx .filters {
+  border-bottom: 1px solid var(--line);
+  padding: 0.7rem;
+  gap: 0.45rem;
+}
+.fx .filters button {
+  padding: 0.65rem 0.9rem;
+  font-weight: 600;
+  border-radius: var(--corner);
+}
+.fx .filters [aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.fx article span,
+.fx strong {
+  color: var(--accent);
+  font-weight: 620;
+}
+.fx article span,
+.fx article small,
+.fx p {
+  font-size: 0.82rem;
+}
+.fx p {
+  line-height: 1.6;
+  margin: 0.5rem 0;
+}
+.fx .stack {
+  gap: 0.9rem;
+}
+.fx article > button {
+  justify-self: start;
+}
+.fxPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+.fx button {
+  max-width: 100%;
+  white-space: normal;
+  min-height: 2.75rem;
+}
+.fx [role="alert"],
+.fx [role="status"] {
+  padding: 1rem;
+}
+.fx [role="alert"] {
+  color: var(--danger);
+}
+.fx h2 {
+  font-size: 1.08rem;
+}
+.fx input {
+  width: 100%;
+}
+
+.fxFeedback:not(:empty) {
+  padding: 0.65rem var(--space);
+  color: var(--accent);
+  background: var(--soft);
+  font-size: 0.88rem;
+  font-weight: 600;
+}

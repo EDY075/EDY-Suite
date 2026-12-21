@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - name: EDY
+    type: prometheus
+    uid: edy
+    access: proxy
+    url: http://metrics:9090
+    isDefault: true
+    editable: false

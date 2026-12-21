@@ -4,9 +4,22 @@ import { buildApp } from "../server/app.ts";
 import { areaName, areas, allowed } from "../shared.ts";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
-const users = ["viewer", "lab", "sales", "wms", "tms", "fiscal", "admin"].map(
-  (role) => ({ role, id: role, name: "Teste " + role, token: randomUUID() }),
-);
+const users = [
+  "viewer",
+  "lab",
+  "sales",
+  "wms",
+  "tms",
+  "fiscal",
+  "admin",
+  "manager",
+  "finance",
+].map((role) => ({
+  role,
+  id: role,
+  name: "Teste " + role,
+  token: randomUUID(),
+}));
 const multi = {
   id: "teste-sul",
   role: "admin",

@@ -974,6 +974,7 @@ summary {
   }
 }
 .toast {
+  pointer-events: none;
   z-index: 6;
 }
 .login .brand {

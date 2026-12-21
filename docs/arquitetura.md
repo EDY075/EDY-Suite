@@ -1,5 +1,7 @@
 # Arquitetura da EDY Suite
 
+Este documento descreve a base até a versão 0.4. Para as novas frentes, consulte a [arquitetura da candidata 1.0](arquitetura-v1.md).
+
 ## Problema
 
 Uma ligação sobre quatro coletores exige uma resposta sobre o mesmo pedido em vendas, armazém e transporte. O identificador comercial permanece estável. A etapa atual, o saldo, a conferência fiscal e o comprovante têm fontes e responsabilidades distintas. Assim a equipe consegue distinguir produto reservado, separado, embarcado e entregue.

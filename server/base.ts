@@ -4,6 +4,7 @@ export function base(db: DatabaseSync) {
 PRAGMA foreign_keys=ON;
 CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY, sku TEXT NOT NULL UNIQUE, name TEXT NOT NULL, location TEXT NOT NULL, stock INTEGER NOT NULL CHECK(stock>=0 AND stock<=100000000), reserved INTEGER NOT NULL DEFAULT 0 CHECK(reserved>=0 AND reserved<=stock), cents INTEGER NOT NULL CHECK(cents>0), version INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, customer TEXT NOT NULL, city TEXT NOT NULL, productId INTEGER NOT NULL REFERENCES products(id), qty INTEGER NOT NULL CHECK(qty>0), unitCents INTEGER NOT NULL CHECK(unitCents>0), status TEXT NOT NULL CHECK(status IN ('confirmed','reserved','picked','shipped','delivered','cancelled')), version INTEGER NOT NULL DEFAULT 1, createdAt INTEGER NOT NULL, updatedAt INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS eai_sales(orderId INTEGER PRIMARY KEY REFERENCES orders(id));
 CREATE INDEX IF NOT EXISTS order_state ON orders(status,id DESC);
 CREATE INDEX IF NOT EXISTS order_created ON orders(createdAt);
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, actor TEXT NOT NULL, area TEXT NOT NULL, route TEXT NOT NULL, ref TEXT NOT NULL, at INTEGER NOT NULL);

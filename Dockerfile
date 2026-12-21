@@ -3,7 +3,8 @@ WORKDIR /srv
 
 FROM base AS build
 COPY package.json package-lock.json ./
-RUN npm ci --no-fund --no-audit
+COPY totvs/package*.json ./totvs/
+RUN npm ci --no-fund --no-audit && npm ci --prefix totvs --no-fund --no-audit
 COPY . .
 RUN npm run build && npm prune --omit=dev --no-fund --no-audit
 

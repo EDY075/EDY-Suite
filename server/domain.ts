@@ -1,4 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
+import * as industry from "./industry.ts";
+import * as exchange from "./exchange.ts";
+
 import * as sales from "./sales.ts";
 import * as lab from "./lab.ts";
 import * as wms from "./wms.ts";
@@ -10,7 +13,18 @@ import * as batches from "./batches.ts";
 import * as scenario from "./scenario.ts";
 import * as ops from "./ops.ts";
 import { Problem, allowed, type Area, type Actor } from "../shared.ts";
-export const modules = { sales, lab, wms, tms, fiscal, bi, batches, scenario };
+export const modules = {
+  sales,
+  lab,
+  wms,
+  tms,
+  fiscal,
+  bi,
+  batches,
+  scenario,
+  industry,
+  exchange,
+};
 export function atomic<T>(db: DatabaseSync, fn: () => T) {
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -32,6 +46,7 @@ export function change(
 ) {
   if (
     area === "ops" ||
+    area === "cases" ||
     a.role === "viewer" ||
     !allowed(a.role, area) ||
     (area === "scenario" && !simulation)

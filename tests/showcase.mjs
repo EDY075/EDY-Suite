@@ -42,7 +42,7 @@ const click = (name) =>
 try {
   await p.goto(url);
   await p.getByRole("heading", { name: "Ecossistema EDY" }).waitFor();
-  assert.equal(await p.locator(".ecoGrid button").count(), 12);
+  assert.equal(await p.locator(".ecoGrid button").count(), 16);
   await p.getByLabel("Escolha uma situação").selectOption("retry");
   await click("Iniciar venda");
   for (let n = 1; n <= 13; n++) {
@@ -81,6 +81,9 @@ try {
     "tms",
     "bi",
     "ops",
+    "cases",
+    "industry",
+    "exchange",
     "scenario",
   ]) {
     await p.goto(url + "#" + a);
@@ -106,7 +109,7 @@ try {
   await p.getByRole("button", { name: "Iniciar venda" }).waitFor();
   assert.deepEqual(problems, []);
   console.log(
-    "10 painéis, abas isoladas, retomada de tarefa, reinício e rede conferidos",
+    "13 painéis, abas isoladas, retomada de tarefa, reinício e rede conferidos",
   );
 } catch (e) {
   console.log((await p.locator("body").innerText()).slice(-680), problems);

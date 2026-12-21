@@ -1,0 +1,38 @@
+{
+  "name": "edy-protheus-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "build": "ng build",
+    "start": "ng serve --host 127.0.0.1 --port 3421",
+    "test": "node --test ../tests/totvs.test.ts",
+    "matrix": "node ../tests/totvs-matrix.mjs"
+  },
+  "dependencies": {
+    "@po-ui/ng-components": "22.4.0",
+    "@po-ui/style": "22.4.0",
+    "@angular/common": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/router": "^22.0.0",
+    "@angular/cdk": "~22.2.1",
+    "rxjs": "~7.8.1",
+    "tslib": "^2.8.1",
+    "zone.js": "~0.15.0",
+    "@fontsource-variable/inter": "^5.2.0",
+    "@fontsource-variable/manrope": "^5.2.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.0.0",
+    "@angular/cli": "^22.0.0",
+    "@angular/compiler-cli": "^22.0.0",
+    "@angular-devkit/schematics": "^22.0.0",
+    "typescript": "~6.0.0"
+  }
+}

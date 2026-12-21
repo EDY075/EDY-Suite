@@ -8,9 +8,20 @@ export type Area =
   | "hub"
   | "batches"
   | "ops"
+  | "industry"
+  | "exchange"
+  | "cases"
   | "scenario";
 export type Role =
-  "admin" | "lab" | "sales" | "wms" | "tms" | "fiscal" | "viewer";
+  | "admin"
+  | "manager"
+  | "finance"
+  | "lab"
+  | "sales"
+  | "wms"
+  | "tms"
+  | "fiscal"
+  | "viewer";
 export type Actor = { id: string; name: string; role: Role; tenant?: string };
 export type Api = <T>(path: string, data?: unknown, key?: string) => Promise<T>;
 export type Props = {
@@ -78,13 +89,23 @@ export const areas: Area[] = [
   "bi",
   "ops",
   "scenario",
+  "industry",
+  "exchange",
+  "cases",
 ];
 export const allowed = (r: Role, a: Area) =>
   r === "admin" ||
   a === "hub" ||
   r === a ||
+  (a === "industry" && r === "wms") ||
+  (a === "exchange" && ["sales", "lab", "manager", "finance"].includes(r)) ||
   (a === "batches" && (r === "sales" || r === "tms")) ||
-  (r === "viewer" && a !== "lab" && a !== "ops" && a !== "scenario");
+  (r === "viewer" &&
+    a !== "lab" &&
+    a !== "ops" &&
+    a !== "cases" &&
+    a !== "exchange" &&
+    a !== "scenario");
 export const stageName: Record<Order["status"], string> = {
   confirmed: "Confirmado",
   reserved: "Reservado",
@@ -103,5 +124,8 @@ export const areaName: Record<Area, string> = {
   bi: "Intelligence",
   batches: "Pedidos agrupados",
   ops: "Monitoramento",
+  industry: "Indústria",
+  exchange: "Flow e EAI",
+  cases: "Simulações",
   scenario: "Ecossistema",
 };

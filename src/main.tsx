@@ -12,6 +12,9 @@ import {
   Layers3,
   Network,
   Activity,
+  Factory,
+  Workflow,
+  FlaskConical,
   ShieldCheck,
   Truck,
   FileCheck2,
@@ -43,6 +46,9 @@ import { ThemePicker } from "./theme";
 import { useJobs } from "./copilot";
 const screens = {
   hub: Hub,
+  industry: lazy(() => import("./industry")),
+  exchange: lazy(() => import("./exchange")),
+  cases: lazy(() => import("./cases")),
   scenario: lazy(() => import("./scenario")),
   batches: lazy(() => import("./batches")),
   ops: lazy(() => import("./ops")),
@@ -55,6 +61,9 @@ const screens = {
 };
 const icons = {
   hub: PanelsTopLeft,
+  industry: Factory,
+  exchange: Workflow,
+  cases: FlaskConical,
   scenario: Network,
   batches: Layers3,
   ops: Activity,
@@ -403,12 +412,22 @@ function App() {
         <nav aria-label="Produtos">
           {[
             ["Operação", ["scenario", ...areas.slice(0, 3)]],
-            ["Aplicações", areas.slice(3).filter((v) => v !== "scenario")],
+            [
+              "Aplicações",
+              ["lab", "exchange", "industry", "wms", "fiscal", "tms", "bi"],
+            ],
+            ["Controle", ["ops", "cases"]],
           ].map(([title, items]) => (
             <React.Fragment key={String(title)}>
-              <small>{String(title)}</small>
+              {(items as Area[]).some((v) => allowed(actor.role, v)) && (
+                <small>{String(title)}</small>
+              )}
               {(items as Area[])
-                .filter((v) => allowed(actor.role, v))
+                .filter(
+                  (v) =>
+                    allowed(actor.role, v) &&
+                    (session.simulation || !["scenario", "cases"].includes(v)),
+                )
                 .map((v) => {
                   const I = icons[v];
                   return (
@@ -457,7 +476,7 @@ function App() {
                   ? actor.tenant || "Matriz · São Paulo"
                   : "Simulação de funcionamento"
                 : actor.tenant || "Ambiente autenticado"}
-              <small>EDY Suite · 0.4</small>
+              <small>EDY Suite · 1.0 RC</small>
             </div>
           </div>
           <button
@@ -527,12 +546,17 @@ function App() {
                 ? "Administração"
                 : actor.role === "viewer"
                   ? "Somente leitura"
-                  : areaName[actor.role]}
+                  : actor.role === "manager"
+                    ? "Gestão"
+                    : actor.role === "finance"
+                      ? "Financeiro"
+                      : areaName[actor.role]}
             </small>
           </div>
         </header>
         <main>
-          {allowed(actor.role, area) ? (
+          {allowed(actor.role, area) &&
+          (session.simulation || !["scenario", "cases"].includes(area)) ? (
             <Suspense fallback={<p>Abrindo área…</p>}>
               <Screen {...props} key={routeKey} />
             </Suspense>

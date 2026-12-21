@@ -279,6 +279,14 @@ export default function Lab({ api, canWrite, tick, notify }: Props) {
       <div className="heading">
         <div>
           <h1>Protheus Lab</h1>
+          <a
+            href="/protheus/index.html"
+            target="_blank"
+            rel="noopener"
+            style={{ color: "var(--accent)" }}
+          >
+            Conferir recibo no PO UI
+          </a>
           <p>Pedidos de venda · Simulação local com dados da suíte</p>
         </div>
       </div>

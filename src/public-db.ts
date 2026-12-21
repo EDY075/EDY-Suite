@@ -2,11 +2,11 @@ import init, { type SqlValue } from "sql.js";
 import wasm from "sql.js/dist/sql-wasm-browser.wasm?url";
 import type { DatabaseSync } from "node:sqlite";
 const key = "edy-suite-v4";
-export async function publicDb() {
+export async function publicDb(temporary = false) {
   const SQL = await init({ locateFile: () => wasm });
   let raw: string | null = null;
   try {
-    raw = sessionStorage.getItem(key);
+    if (!temporary) raw = sessionStorage.getItem(key);
   } catch {}
   const data = raw
     ? Uint8Array.from(atob(raw), (x) => x.charCodeAt(0))
@@ -21,7 +21,7 @@ export async function publicDb() {
   let dirty = false,
     transaction = false;
   function checkpoint() {
-    if (!dirty || transaction) return;
+    if (temporary || !dirty || transaction) return;
     dirty = false;
     const data = sql.export();
     configure();
@@ -38,6 +38,9 @@ export async function publicDb() {
     }
   }
   const db = {
+    close() {
+      sql.close();
+    },
     function(name: string, _opt: unknown, fn: (v: SqlValue) => string) {
       functions.set(name, fn);
       sql.create_function(name, fn);

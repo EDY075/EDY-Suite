@@ -1,0 +1,17 @@
+{
+  "name": "edy-suite-pact",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "consumer": "node consumer.mjs",
+    "provider": "node provider.mjs",
+    "test": "npm run consumer && npm run provider"
+  },
+  "devDependencies": {
+    "@pact-foundation/pact": "17.1.5"
+  }
+}

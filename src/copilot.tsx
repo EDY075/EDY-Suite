@@ -12,11 +12,47 @@ type Link = {
 };
 export type Guidance = {
   answer: string;
+  evidence?: { heading: string; items: string[]; note?: string };
   show?: boolean;
   links: Link[];
   choices?: string[];
   proposal?: { id: string; label: string };
 };
+export function GuidanceBody({ guide }: { guide: Guidance }) {
+  const facts = guide.evidence;
+  if (facts)
+    return (
+      <div className="fact">
+        <strong>{facts.heading}</strong>
+        <ol style={{ paddingInlineStart: "1.3rem", listStyleType: "decimal" }}>
+          {facts.items.map((text, i) => (
+            <li
+              key={i}
+              style={{ marginBlock: ".6rem", overflowWrap: "anywhere" }}
+            >
+              {text}
+            </li>
+          ))}
+        </ol>
+        {facts.note && <small>{facts.note}</small>}
+      </div>
+    );
+  const source = guide.answer.match(/ Fonte · docs\/[a-z0-9-]+\.md$/);
+  return (
+    <div className="fact">
+      {source ? (
+        <>
+          {guide.answer.slice(0, source.index)}
+          <p>
+            <small>{source[0].trim()}</small>
+          </p>
+        </>
+      ) : (
+        guide.answer
+      )}
+    </div>
+  );
+}
 const names = {
   queued: "Em andamento",
   done: "Concluída",

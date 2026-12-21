@@ -1,0 +1,34 @@
+{
+  "contract": "edy.fluig.purchase.v1",
+  "simulation": true,
+  "process": "EdyPurchase",
+  "correlation": "01:01:SC-0001",
+  "formFields": {
+    "solicitacao": "SC-0001",
+    "empresa": "01",
+    "filial": "01",
+    "centroCusto": "PCP",
+    "fornecedor": "Oficina Industrial Sul",
+    "valorCentavos": "720000"
+  },
+  "decisions": [
+    {
+      "step": "manager",
+      "version": 1,
+      "action": "approve"
+    },
+    {
+      "step": "finance",
+      "version": 2,
+      "action": "approve"
+    }
+  ],
+  "expectedMessage": {
+    "version": 1,
+    "company": "01",
+    "branch": "01",
+    "key": "SC-0001",
+    "kind": "purchase",
+    "cents": 720000
+  }
+}

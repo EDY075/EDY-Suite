@@ -1,22 +1,37 @@
 # EDY Suite
 
-**Da proposta ao recebimento** · Simulação de funcionamento · Versão 0.4.0
+**Compras, produção e distribuição** · Simulação de funcionamento · 1.0.0-rc.1
 
-[**Abrir a demonstração**](https://edy-suite.pages.dev/) · [Guia do assistente](docs/assistente.md) · [Temas](docs/temas.md) · [Revisão de segurança](docs/revisao-seguranca.md)
+[**Guia da candidata 1.0**](docs/entrega-v1.md) · [Arquitetura](docs/arquitetura-v1.md) · [Assistente](docs/assistente-v1.md) · [Controles](docs/controles-v1.md) · [Demonstração pública 0.4](https://edy-suite.pages.dev/)
 
-Uma distribuidora aceitou a proposta de quatro coletores por R$ 1.500,00. Quanto ainda está disponível no estoque? Quem resolve uma diferença na nota? Quando o valor entra no caixa?
+Uma compra de R$ 7.200 foi aprovada. O ERP gravou o documento, mas a conexão caiu antes da confirmação. Repetir a operação vai gerar uma segunda compra?
 
-A EDY Suite acompanha a mesma venda nas áreas comercial, fiscal, logística e financeira. O mapa explica o papel de cada produto. O histórico do pedido mostra o que mudou em cada etapa e permite abrir o registro correspondente.
+Em **Flow e EAI**, acompanhe as duas aprovações e reproduza a falha. Ao recuperar o envio, confira o número do recibo e as tentativas no histórico. Em **Simulações**, teste esse caso e outros nove em bases descartáveis.
 
 ![Mapa do ecossistema no tema Grafite](docs/images/map.png)
 
-[Experimentar a venda](docs/cenario.md) · [Comandos do assistente](docs/assistente.md) · [Arquitetura e próximos marcos](docs/arquitetura.md) · [API](docs/contracts.md) · [Operação e backup](docs/infra.md) · [Modelo e métricas](docs/modelo.md) · [Testes e desempenho](docs/validacao-api.md) · [Interface](docs/verificacao.md) · [Vídeo da versão anterior](docs/video.md)
+[Experimentar a venda](docs/cenario.md) · [Comandos do assistente](docs/assistente.md) · [Arquitetura e próximos marcos](docs/arquitetura.md) · [API](docs/contracts.md) · [Operação e backup](docs/infra.md) · [Modelo e métricas](docs/modelo.md) · [Testes e desempenho](docs/validacao-api.md) · [Interface](docs/verificacao.md) · [Vídeo histórico](docs/video.md)
+
+## O que explorar na versão 1.0
+
+| Área | Experimente |
+| --- | --- |
+| [Flow e EAI](docs/flow-v1.md) | Aprove uma compra, perca a confirmação e recupere o recibo. Abra o [processo BPMN](totvs/flow/compras.bpmn) para comparar com as regras. |
+| [Protheus Lab 2.0](docs/protheus-v1.md) | Abra o recibo JSON no inspetor Angular com PO UI e mude a quantidade de um item. |
+| [Indústria](docs/industry.md) | Planeje quatro coletores, interrompa a montagem e libere três unidades após inspeção. |
+| [Control Center e Segurança](docs/controles-v1.md) | Confira as mensagens sem resposta, aprovações vencidas e sessões da empresa. |
+| [Assistente e MCP](docs/assistente-v1.md) | Peça um relatório de riscos e autorize tarefas de acompanhamento. Consulte a documentação por assunto. |
+| [Infraestrutura opcional](docs/infra-v1.md) | Envie eventos de teste, desligue a fila pelo ensaio controlado e compare os recibos depois da retomada. |
+
+| Produção e qualidade | Simulações de operação |
+| --- | --- |
+| ![Fábrica](docs/images/industry.png) | ![Testes de operação](docs/images/cases.png) |
 
 ## Teste no navegador
 
 Na [versão pública](https://edy-suite.pages.dev/#scenario), selecione **Recusa da nota fiscal**. O estoque reservou quatro coletores. Descubra por que a carga não pode sair e acompanhe a correção até o caixa. Abra a lupa e peça **Executar venda completa em segundo plano** para acompanhar outra venda enquanto navega. Acesse **Execuções** para revisar o resultado.
 
-Os dez painéis usam uma base SQLite de exemplo dentro da aba. Use somente dados de demonstração. A execução web depende da aba e usa o catálogo local de comandos. No servidor Node, a fila persiste sem o navegador e o classificador Qwen é opcional. O mapa representa o papel dos produtos na operação. A simulação de uma venda não altera as instalações independentes de [Enterprise](https://github.com/EDY075/EDY-Enterprise), [CRM](https://github.com/EDY075/EDY-CRM) ou [Help Desk](https://github.com/EDY075/EDY-HelpDesk).
+Os 13 painéis da candidata usam uma base SQLite de exemplo dentro da aba. Use somente dados de demonstração. A execução web depende da aba e usa o catálogo local de comandos. No servidor Node, a fila persiste sem o navegador e o classificador Qwen é opcional. O mapa representa o papel dos produtos na operação. A simulação de uma venda não altera as instalações independentes de [Enterprise](https://github.com/EDY075/EDY-Enterprise), [CRM](https://github.com/EDY075/EDY-CRM) ou [Help Desk](https://github.com/EDY075/EDY-HelpDesk).
 
 | Névoa                               | Ardósia                               |
 | ----------------------------------- | ------------------------------------- |
@@ -24,15 +39,18 @@ Os dez painéis usam uma base SQLite de exemplo dentro da aba. Use somente dados
 
 ## Rodar localmente
 
-Instale o Node.js 24 com npm. Na raiz do repositório, execute os comandos abaixo.
+Instale o Node.js 24 atualizado, com npm. Na raiz do repositório, execute os comandos abaixo.
 
 ```sh
 npm ci
+npm ci --prefix totvs
 npm run build
 npm run demo
 ```
 
 Abra o [Ecossistema](http://127.0.0.1:3410/#scenario). A primeira inicialização cria uma base de simulação persistente na pasta `data`. A demonstração permite alterações sem login e deve permanecer local. Para testar permissões individuais, use `npm run stack:up` e consulte o [guia do ambiente autenticado](docs/infra.md).
+
+Para experimentar a versão estática com dados isolados na aba, execute `npm run showcase` e depois `npm run preview`. Abra [a prévia local](http://127.0.0.1:3420/). O inspetor Angular fica em [Protheus Lab](http://127.0.0.1:3420/protheus/index.html).
 
 ## Experimente a venda
 
@@ -100,7 +118,7 @@ Abra **Pedidos agrupados** e localize **AG-00001** na base de exemplo. Uma parce
 
 ## Assistente em português
 
-Use **Ctrl K** e peça **Executar venda completa em segundo plano**. Confira o resumo e confirme. Continue trabalhando em outro painel. Ao terminar, abra **Execuções** e consulte o percurso. Há [exemplos de consultas e ações](docs/assistente.md) para os dez painéis.
+Abra a lupa e peça **Executar venda completa em segundo plano**. Confira o resumo e confirme. Continue trabalhando em outro painel. Ao terminar, abra **Execuções** e consulte o percurso. Há [exemplos de consultas e ações](docs/assistente.md) e [novas funções da candidata](docs/assistente-v1.md).
 
 ![Resultado do assistente durante o uso do Intelligence](docs/images/jobs.png)
 
@@ -115,10 +133,10 @@ Há duas formas de localizar a área. Referências explícitas seguem regras e o
 | Comando                    | Finalidade                                                                                                     |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `npm run showcase`         | Gerar em site/ apenas os arquivos da simulação para hospedagem estática                                        |
-| `npm run test:showcase`    | Conferir os dez painéis, a separação entre abas e o registro de pagamento no pacote compilado                  |
+| `npm run test:showcase`    | Conferir os 13 painéis, a separação entre abas e o registro de pagamento no pacote compilado                  |
 | `npm run journey`          | Executar pelo terminal uma venda completa até a entrega em base temporária, com conferência da nota e rastreio |
 | `npm run verify`           | TypeScript, build, testes do domínio e Playwright com Chrome local. A CI usa Chromium                          |
-| `npm run access`           | Entrar e sair pelo navegador com os sete perfis em uma base descartável                                        |
+| `npm run access`           | Entrar e sair pelo navegador com os nove perfis em uma base descartável                                        |
 | `npm run bench`            | Carga em loopback com SQLite em memória e conferência de saldos                                                |
 | `npm run contracts`        | Reproduzir o [ensaio de venda e aprovação de compra](docs/homologacao.md) com dados fictícios                  |
 | `npm run connect`          | Testar com a cópia de EDY Connect instalada ao lado deste repositório em servidor isolado                      |

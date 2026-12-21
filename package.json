@@ -1,16 +1,16 @@
 {
   "name": "edy-suite",
-  "version": "0.4.0",
+  "version": "1.0.0-rc.1",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && npm run build:po && node totvs/mount.mjs dist",
     "demo": "node scripts/demo.mjs",
     "start": "node server/start.ts",
-    "test": "node --test tests/*.test.ts",
+    "test": "node --test tests/*.test.ts tests/infra-v1.test.mjs",
     "ui": "node tests/ui.mjs",
     "verify": "npm run build && npm test && npm run journey && npm run ui && npm run access",
     "bench": "node tests/load.ts",
@@ -26,8 +26,14 @@
     "vault": "node scripts/vault.mjs",
     "recovery": "node scripts/recovery.mjs",
     "identity": "node scripts/identity.mjs",
-    "showcase": "tsc --noEmit && vite build --mode showcase && node scripts/showcase.mjs",
-    "test:showcase": "node tests/showcase.mjs"
+    "showcase": "tsc --noEmit && vite build --mode showcase && npm run build:po && node totvs/mount.mjs site && node scripts/showcase.mjs",
+    "test:showcase": "node tests/showcase.mjs",
+    "build:po": "npm run build --prefix totvs",
+    "preview": "node scripts/preview.mjs",
+    "test:matrix": "node tests/matrix-v1.mjs",
+    "mcp": "node scripts/mcp.ts",
+    "test:industry": "node tests/industry-ui.mjs",
+    "test:protheus": "npm run matrix --prefix totvs"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",

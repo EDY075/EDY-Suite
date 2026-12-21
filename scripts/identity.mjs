@@ -9,7 +9,17 @@ if (
   !acceptable(id) ||
   tenant === "default" ||
   !/^[a-z0-9_-]{1,48}\.json$/.test(file ?? "") ||
-  !["viewer", "sales", "lab", "fiscal", "tms", "wms", "admin"].includes(role) ||
+  ![
+    "viewer",
+    "manager",
+    "finance",
+    "sales",
+    "lab",
+    "fiscal",
+    "tms",
+    "wms",
+    "admin",
+  ].includes(role) ||
   (tenant !== undefined && !/^[a-z][a-z0-9-]{0,39}$/.test(tenant)) ||
   process.argv.length > 6
 ) {

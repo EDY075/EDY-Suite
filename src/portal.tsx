@@ -414,7 +414,7 @@ export function Hub({
     </>
   );
 }
-import { History, type Guidance, type Queue } from "./copilot";
+import { GuidanceBody, History, type Guidance, type Queue } from "./copilot";
 type Answer = {
   runId?: number;
   pv: number;
@@ -599,6 +599,13 @@ export function Assistant({
                 </p>
                 {[
                   "O que você pode fazer?",
+                  "Como funcionam as tarefas?",
+                  ...(actor.role === "admin"
+                    ? [
+                        "Relatório de riscos",
+                        "Abrir tarefas do relatório de riscos",
+                      ]
+                    : []),
                   "Onde está o PV-00001?",
                   ...(allowed(actor.role, "bi")
                     ? ["Exportar relatório de 7 dias"]
@@ -645,7 +652,7 @@ export function Assistant({
             {guide && (
               <>
                 {guide.answer !== guide.proposal?.label && (
-                  <div className="fact">{guide.answer}</div>
+                  <GuidanceBody guide={guide} />
                 )}
                 {guide.proposal && (
                   <div className="workerConfirm">
@@ -768,6 +775,7 @@ export function Assistant({
                         {areas
                           .filter(
                             (v) =>
+                              v !== "cases" &&
                               allowed(actor.role, v) &&
                               (v !== "hub" || actor.role === "admin"),
                           )

@@ -1,3 +1,5 @@
+import { DatabaseSync } from "node:sqlite";
+import { runCase } from "./cases.ts";
 import { change } from "./domain.ts";
 import { jobs } from "./jobs.ts";
 import type { Area } from "../shared.ts";
@@ -7,7 +9,8 @@ import serve from "@fastify/static";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { isIP } from "node:net";
-import { existsSync } from "node:fs";
+import { control } from "./control.ts";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { identity, type OidcOptions, type IdentityUser } from "./identity.ts";
 import { modules, openStores, atomic } from "./tenants.ts";
 import * as ops from "./ops.ts";
@@ -26,6 +29,8 @@ export const userSchema = z
         role: z.enum([
           "admin",
           "viewer",
+          "manager",
+          "finance",
           "sales",
           "lab",
           "fiscal",
@@ -232,13 +237,61 @@ export async function buildApp(o: Options = {}) {
         .parse(r.params);
       if (
         !allowed(a.role, area) ||
-        (area === "scenario" && !demo && !o.fixtures)
+        ((area === "scenario" || area === "cases") && !demo && !o.fixtures)
       )
         throw new Problem(403, "Área restrita.");
       if (r.method === "GET") {
         const query = z.record(z.string(), z.string()).parse(r.query);
+        if (area === "cases") {
+          if (route !== "run") throw new Problem(404, "Ensaio desconhecido.");
+          return runCase(new DatabaseSync(":memory:"), query);
+        }
         if (area === "ops") {
           if (route === "overview") return ops.overview(db, a, query);
+          if (route === "control") {
+            let backup: number | null = null;
+            if (
+              !a.tenant &&
+              o.file &&
+              o.file !== ":memory:" &&
+              !users.some((u) => u.tenant) &&
+              existsSync("data/backups") &&
+              [resolve("data/suite.db"), resolve("data/demo.db")].includes(
+                resolve(o.file),
+              )
+            ) {
+              const prefix = demo
+                ? "demo-"
+                : o.fixtures
+                  ? "sandbox-"
+                  : "private-";
+              const latest = readdirSync("data/backups", {
+                withFileTypes: true,
+              })
+                .filter(
+                  (f) =>
+                    f.isFile() &&
+                    f.name.startsWith(prefix) &&
+                    f.name.endsWith(".db"),
+                )
+                .map((f) => f.name)
+                .sort()
+                .at(-1);
+              if (latest)
+                try {
+                  backup = statSync(resolve("data/backups", latest)).mtimeMs;
+                } catch {}
+            }
+            return control(db, a, {
+              sessions: auth?.active(a.tenant) ?? null,
+              mfa: demo ? null : !!(o.enforceMfa || o.origin),
+              oidc: !!o.oidc,
+              memory: process.memoryUsage().rss,
+              uptime: Math.floor(process.uptime()),
+              backup,
+              storage: o.file && o.file !== ":memory:" ? "sqlite" : "memory",
+            });
+          }
           throw new Problem(404, "Consulta desconhecida.");
         }
         if (area !== "hub") return modules[area].read(db, a, route, query);

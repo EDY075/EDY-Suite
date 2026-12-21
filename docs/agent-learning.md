@@ -15,3 +15,9 @@ O EDY Flow verificou o benefício de uma chave única de criação e versão em 
 - A atualização silenciosa do endereço após o início da venda podia reiniciar a tela em uma mudança de tema. A chave da tela acompanha a navegação explícita. A matriz alterna o tema durante a reprodução.
 - A confirmação de uma ação exige uma proposta por conta e por empresa. A execução recuperável grava o documento e o progresso juntos. Verbos como cancelar exigem um objeto inequívoco.
 - O classificador melhorou no teste histórico agregado. A classe de Logística caiu de dez para oito acertos em dez. A avaliação por classe segue necessária.
+
+## Candidata 1.0
+
+- A venda poderia ser cancelada entre o enfileiramento EAI e o recibo. Um vínculo persistido na mesma transação agora protege o cancelamento. Os testes em tests/exchange.test.ts exercitam envio repetido, recibo divergente e alterações concorrentes.
+- Uma confirmação perdida após a gravação requer consulta pela mesma chave. O ensaio em infra/v1 preservou eventos pendentes durante uma interrupção do RabbitMQ. A restauração comparou os recibos em outra base.
+- Um indicador de fábrica sem amostra excedeu a largura em 7 pixels no portal a 390 pixels com texto ampliado. Permitir a quebra na linha inteira do indicador eliminou o excesso no ensaio de 754 combinações. Testar a página no portal continua necessário mesmo com a matriz isolada do componente.

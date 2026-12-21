@@ -52,6 +52,9 @@ try {
     "bi",
     "batches",
     "ops",
+    "cases",
+    "industry",
+    "exchange",
   ]) {
     await go(a);
     await snap(a);
@@ -218,6 +221,9 @@ async function matrix() {
     "bi",
     "batches",
     "ops",
+    "cases",
+    "industry",
+    "exchange",
   ]) {
     await go(a);
     await scan(a);
@@ -308,7 +314,7 @@ async function matrix() {
   await theme("Grafite", "grafite");
   await scan("map");
   await snap("map");
-  assert.equal(await p.locator(".ecoGrid button").count(), 12);
+  assert.equal(await p.locator(".ecoGrid button").count(), 16);
   for (const item of await p.locator(".ecoGrid button").all()) {
     await item.click();
     assert.equal(await item.getAttribute("aria-pressed"), "true");

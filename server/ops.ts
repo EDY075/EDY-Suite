@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { areas, Problem, type Actor } from "../shared.ts";
+import { measure } from "./control.ts";
 import { z } from "zod";
 export function init(db: DatabaseSync) {
   db.exec(`CREATE INDEX IF NOT EXISTS audit_area ON audit(area,id DESC);
@@ -94,6 +95,7 @@ export function observe(app: FastifyInstance, emit: boolean) {
           ? 503
           : p.statusCode;
     const auth = url.startsWith("/api/auth/");
+    if (current) measure(current.db, p.elapsedTime, status);
     if (!current && !auth && status < 400) return;
     if (!auth && status < 400 && (!emit || r.method !== "POST")) return;
     if (url === "/api/auth/options") return;

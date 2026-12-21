@@ -6,17 +6,19 @@ O repositório precisa de Node 24, npm, Docker com contêineres Linux e Docker C
 
 ```sh
 npm ci
+npm ci --prefix totvs
 npm run stack:up
 docker compose ps
 ```
 
-Abra [a instalação autenticada](http://127.0.0.1:3411) e use a chave individual correspondente ao perfil em `secrets/users.json`. O script cria o arquivo com sete registros fictícios apenas na primeira execução. As chaves ficam em texto simples no computador. Restrinja a pasta ao proprietário, inclusive pelas permissões do Windows. O Git e o contexto da imagem ignoram as credenciais.
+Abra [a instalação autenticada](http://127.0.0.1:3411) e use a chave individual correspondente ao perfil em `secrets/users.json`. O script cria o arquivo com nove registros de demonstração apenas na primeira execução. As chaves ficam em texto simples no computador. Restrinja a pasta ao proprietário, inclusive pelas permissões do Windows. O Git e o contexto da imagem ignoram as credenciais.
 
 | Perfil                       | Acesso                                                                    |
 | ---------------------------- | ------------------------------------------------------------------------- |
 | admin                        | Todas as áreas                                                            |
-| viewer                       | Leitura dos pedidos e grupos, Warehouse, Logística, Fiscal e Intelligence |
-| sales, lab, fiscal, wms, tms | Central e respectivo módulo. Vendas e Logística também acessam grupos     |
+| viewer                       | Leitura de pedidos, grupos, Indústria, Warehouse, Logística, Fiscal e Intelligence |
+| sales, lab, fiscal, wms, tms | Central e respectivo módulo. Vendas e Logística também acessam grupos. Veja [todos os perfis](controles-v1.md). |
+| manager, finance | Central e alçadas específicas de gestão e financeiro no Flow |
 
 O arquivo admite múltiplas pessoas do mesmo perfil. Cada conta local precisa de `id` e `token` únicos. O campo opcional `tenant` designa a empresa. Confira os [controles e a migração](seguranca.md). Gere o token individual com 32 bytes aleatórios em base64url. A aplicação carrega as chaves na inicialização. Para aplicar uma troca de chaves, use `npm run stack:stop` e `npm run stack:up`. Se o editor substituir o arquivo inteiro e a montagem continuar apontando para a versão antiga, recrie o contêiner pelo Compose preservando o volume.
 

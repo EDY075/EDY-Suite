@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
   UsersRound,
+  Factory,
+  MessagesSquare,
+  Activity,
+  FlaskConical,
   BookOpenCheck,
   Cable,
   Blocks,
@@ -84,11 +88,47 @@ const products = {
   flow: {
     label: "Flow",
     icon: Workflow,
-    purpose: "Aprovação da venda",
+    purpose: "Aprovações",
     example:
-      "A gestão confere o valor e autoriza a liberação do pedido. A decisão fica vinculada à venda no histórico do percurso.",
-    area: "hub",
-    action: "Ver a Central",
+      "A gestão autoriza a venda no percurso. Em compras, valores acima de R$ 5.000 também passam pelo financeiro.",
+    area: "exchange",
+    action: "Abrir compras",
+  },
+  eai: {
+    label: "EAI",
+    icon: MessagesSquare,
+    purpose: "Mensagens do ERP",
+    example:
+      "Confira a aba Mensagens EAI. Se a confirmação se perder, recupere o mesmo recibo e verifique que houve apenas um lançamento.",
+    area: "exchange",
+    action: "Abrir Flow e EAI",
+  },
+  industry: {
+    label: "Industry",
+    icon: Factory,
+    purpose: "Produção e qualidade",
+    example:
+      "Planeje uma ordem de produção, acompanhe as peças e libere para o estoque somente os produtos aprovados pela inspeção.",
+    area: "industry",
+    action: "Abrir indústria",
+  },
+  control: {
+    label: "Control Center",
+    icon: Activity,
+    purpose: "Saúde e segurança",
+    example:
+      "Confira a fila de integração, veja o tempo de resposta e consulte a atividade dos usuários na área de Monitoramento.",
+    area: "ops",
+    action: "Abrir monitoramento",
+  },
+  cases: {
+    label: "Simulações",
+    icon: FlaskConical,
+    purpose: "Testes de operação",
+    example:
+      "Experimente dez situações em bases temporárias, de uma entrega parcial à recuperação da fila após uma falha.",
+    area: "cases",
+    action: "Escolher um teste",
   },
   warehouse: {
     label: "Warehouse",
@@ -155,10 +195,10 @@ const products = {
 } satisfies Record<string, Product>;
 type Key = keyof typeof products;
 const groups: [string, Key[]][] = [
-  ["Comercial", ["crm", "enterprise", "connect"]],
-  ["Preparação", ["protheus", "flow", "warehouse"]],
-  ["Expedição e suporte", ["fiscal", "logistics", "helpdesk"]],
-  ["Gestão", ["intelligence", "assistant", "hub"]],
+  ["Comercial", ["crm", "enterprise", "connect", "eai"]],
+  ["Preparação", ["protheus", "flow", "industry", "warehouse"]],
+  ["Expedição e suporte", ["fiscal", "logistics", "helpdesk", "cases"]],
+  ["Gestão", ["intelligence", "assistant", "hub", "control"]],
 ];
 const actions: Record<Step, [Key, string, string]> = {
   crm: ["crm", "Aceitar proposta", "A oportunidade comercial vira uma venda."],
@@ -544,7 +584,7 @@ export default function Ecosystem(props: Props) {
           <p>
             {running
               ? variants[run.variant] + " · " + run.city
-              : "A EDY Suite reúne vendas, estoque, entregas e financeiro. Cada equipe acompanha o mesmo pedido."}
+              : "Acompanhe uma venda do pedido ao caixa ou escolha uma área para explorar."}
           </p>
         </div>
         {previous}

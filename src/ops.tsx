@@ -17,6 +17,7 @@ import {
   type Area,
   type Props,
 } from "../shared";
+import { ControlCenter } from "./control";
 import "./ops.css";
 type Entry = {
   id: number;
@@ -225,6 +226,8 @@ export default function Monitor({
             <div className="filters">
               {[
                 "Atividade",
+                "Control Center",
+                "Segurança",
                 "Fila de envio",
                 ...(simulation ? ["Percursos"] : []),
                 "Eventos de acesso",
@@ -238,7 +241,13 @@ export default function Monitor({
                 </button>
               ))}
             </div>
-            {tab === "Atividade" ? (
+            {tab === "Control Center" || tab === "Segurança" ? (
+              <ControlCenter
+                api={api}
+                security={tab === "Segurança"}
+                tick={tick + reload}
+              />
+            ) : tab === "Atividade" ? (
               <>
                 <div className="filters">
                   <select
