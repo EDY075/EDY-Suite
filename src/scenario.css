@@ -1,0 +1,412 @@
+.ecosystem {
+  display: grid;
+  gap: var(--space);
+}
+.ecosystem p,
+.ecoReceipt p {
+  font-size: 0.88rem;
+  line-height: 1.56;
+  color: var(--muted);
+}
+.ecosystem small,
+.ecoReceipt small {
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+.ecosystem .heading p {
+  max-width: 49rem;
+}
+.ecosystem .heading h1 {
+  max-width: 47rem;
+}
+.ecoHistory {
+  min-width: min(100%, 16rem);
+  max-width: 100%;
+}
+.ecoHistory > span,
+.ecoDecision small {
+  display: flex;
+  gap: 0.46rem;
+  align-items: center;
+}
+.ecoHistory > span svg {
+  width: 0.92rem;
+  height: 0.92rem;
+}
+.ecoLaunch,
+.ecoDescription,
+.ecoDecision,
+.ecoStart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+.ecoLaunch,
+.ecoProgress {
+  padding: clamp(1rem, 2.1vw, 1.8rem);
+  background: var(--panel);
+  border-left: 4px solid var(--accent);
+}
+.ecoLaunch > div:first-child,
+.ecoDescription > div,
+.ecoDecision > div:first-child {
+  flex: 1 1 21rem;
+  max-width: 42rem;
+}
+.ecoLaunch h2,
+.ecoDecision h2 {
+  font-size: clamp(1.31rem, 1.7vw, 1.68rem);
+  margin-block: 0.4rem;
+}
+.ecoLaunch small,
+.ecoDecision small,
+.ecoProgress b {
+  color: var(--accent);
+  font-weight: 640;
+}
+.ecoStart {
+  gap: 0.75rem;
+  align-items: flex-end;
+  flex: auto;
+  justify-content: flex-end;
+}
+.ecoStart label {
+  flex: 1;
+  max-width: 21rem;
+}
+.ecoStart select,
+.ecoHistory select {
+  min-height: 2.62rem;
+  background-color: var(--panel);
+  width: 100%;
+  font-size: 0.85rem;
+}
+.ecoResume {
+  font-size: 0.84rem;
+  color: var(--muted);
+  padding-inline: 0.15rem;
+}
+.ecoGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 1.2rem 0;
+}
+.ecoGrid section {
+  padding: 0 clamp(0.6rem, 1.18vw, 1.1rem);
+}
+.ecoGrid section + section {
+  border-left: 1px solid var(--line);
+}
+.ecoGrid h2 {
+  font-family: Inter, sans-serif;
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 610;
+  color: var(--muted);
+  padding: 0.25rem 0.57rem 0.76rem;
+}
+.ecoGrid button {
+  border-radius: var(--corner);
+  width: 100%;
+  gap: 0.7rem;
+  align-items: flex-start;
+  justify-content: flex-start;
+  font-size: 0.97rem;
+  line-height: 1.4;
+  padding: 0.92rem 0.6rem;
+}
+.ecoGrid button b {
+  display: block;
+  font-weight: 620;
+}
+.ecoGrid button small {
+  font-weight: 410;
+  display: block;
+  margin-top: 0.16rem;
+}
+.ecoGrid button svg {
+  width: 1.23rem;
+  height: 1.23rem;
+  color: var(--muted);
+  margin-top: 0.06rem;
+}
+
+.ecoGrid button:hover {
+  background-color: var(--bg);
+}
+.ecoGrid button[aria-pressed="true"] {
+  background: var(--soft);
+}
+.ecoGrid button[aria-pressed="true"] b,
+.ecoGrid button[aria-pressed="true"] svg,
+.ecoDescription h3 svg {
+  color: var(--accent);
+}
+.ecoDescription {
+  background: color-mix(in srgb, var(--bg), var(--panel) 50%);
+  border-radius: 0 0 var(--radius) var(--radius);
+  border-top: 1px solid var(--grid);
+  padding: 1.24rem clamp(1rem, 2.4vw, 2rem);
+  scroll-margin-bottom: 1rem;
+}
+.ecoDescription p {
+  margin-top: 0.4rem;
+}
+.ecoDescription > div {
+  max-width: 52rem;
+}
+.ecoProgress .between {
+  font-size: 0.83rem;
+}
+.ecoMeter {
+  display: flex;
+  gap: 0.25rem;
+  margin: 1rem 0 1.3rem;
+}
+.ecoMeter i {
+  height: 5px;
+  border-radius: 2px;
+  background: var(--line);
+  flex: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ecoMeter i {
+    transition: background 0.25s ease;
+  }
+}
+.ecoMeter .done {
+  background: var(--accent);
+}
+.ecoMeter .active {
+  background: var(--info);
+}
+.ecoDecision .actions {
+  justify-content: flex-end;
+}
+.ecoDecision + p {
+  margin-top: 1rem;
+}
+.ecoFailed small,
+.ecoFailed > svg,
+.ecoError {
+  color: var(--warn) !important;
+}
+.ecoSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 29%);
+  align-items: start;
+  gap: 1rem;
+}
+.ecoFacts {
+  order: 2;
+  gap: 0.8rem;
+}
+.ecoTimeline,
+.ecoFacts section {
+  padding: 1.2rem clamp(1rem, 1.6vw, 1.55rem);
+}
+.ecoFacts section {
+  display: grid;
+  gap: 0.55rem;
+}
+.ecoFacts dl {
+  margin: 0.45rem 0 0.65rem;
+  font-size: 0.83rem;
+}
+.ecoFacts dl > div {
+  padding: 0.58rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.38rem 0.83rem;
+}
+.ecoFacts dl > div + div {
+  border-top: 1px solid var(--grid);
+}
+.ecoFacts dt {
+  color: var(--muted);
+}
+.ecoFacts dd {
+  margin: 0;
+  font-weight: 580;
+}
+.ecoFacts dl > div:last-child dd {
+  color: var(--accent);
+}
+.ecoTimeline ol {
+  list-style: none;
+  padding: 0;
+  margin-top: 0.7rem;
+}
+.ecoTimeline li {
+  display: grid;
+  grid-template-columns: 1.55rem minmax(0, 1fr) auto;
+  gap: 0.78rem;
+  align-items: start;
+  border-top: 1px solid var(--grid);
+  padding: 1.15rem 0;
+}
+.ecoTimeline li:last-child {
+  padding-bottom: 0.35rem;
+}
+.ecoTimeline li > svg {
+  margin-top: 0.18rem;
+  color: var(--accent);
+  width: 1.27rem;
+  height: 1.27rem;
+}
+.ecoTimeline li > button {
+  align-self: center;
+  font-size: 0.79rem;
+}
+.ecoTimeline h3 {
+  margin: 0.12rem 0 0.28rem;
+}
+.ecoTimeline p {
+  font-size: 0.82rem;
+}
+.ecoReceipt pre {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  background: var(--bg);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0.6rem 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ecoTimeline li:first-child {
+    animation: ecoIn 0.2s ease-out both;
+  }
+  @keyframes ecoIn {
+    from {
+      opacity: 0.45;
+      transform: translateY(-3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+@media (max-width: 1210px) {
+  .ecoGrid {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 1rem;
+  }
+  .ecoGrid section:nth-child(3) {
+    border-left: none;
+  }
+  .ecoGrid section {
+    padding-inline: 1rem;
+  }
+  .ecoGrid button {
+    padding-block: 0.6rem;
+  }
+  .ecoTimeline li {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+  }
+  .ecoTimeline li > button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .ecoStart {
+    justify-content: flex-start;
+  }
+  .ecoStart label {
+    max-width: none;
+  }
+}
+@media (max-width: 960px) {
+  .ecoSplit {
+    grid-template-columns: 1fr;
+  }
+  .ecoFacts {
+    order: 0;
+  }
+  .ecoFacts dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.3rem;
+  }
+  .ecoFacts dl > div:nth-child(2) {
+    border-top: 0;
+  }
+  .ecoDecision .actions {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 760px) {
+  .ecoGrid section {
+    padding-inline: 0.65rem;
+  }
+  .ecoStart label,
+  .ecoDescription .btn,
+  .ecoStart button,
+  .ecoDecision button {
+    flex: 1 1 100%;
+  }
+  .ecoDecision .actions,
+  .ecoHistory {
+    width: 100%;
+  }
+  .ecoLaunch,
+  .ecoDescription,
+  .ecoDecision,
+  .ecoStart {
+    align-items: stretch;
+  }
+  .ecoGrid button {
+    font-size: 0.89rem;
+    gap: 0.45rem;
+    padding: 0.7rem 0.43rem;
+  }
+  .ecoGrid h2 {
+    font-size: 0.68rem;
+    padding-inline: 0.45rem;
+  }
+}
+@media (max-width: 560px) {
+  .ecoGrid {
+    grid-template-columns: 1fr;
+    row-gap: 0.45rem;
+    padding: 0.5rem 0;
+  }
+  .ecoGrid section + section {
+    border-left: 0;
+    border-top: 1px solid var(--grid);
+  }
+  .ecoGrid h2 {
+    padding: 0.75rem 0.65rem 0.32rem;
+  }
+  .ecoGrid button {
+    align-items: center;
+    padding: 0.6rem 0.65rem;
+    gap: 0.7rem;
+  }
+  .ecoGrid button small {
+    margin-top: 0;
+  }
+  .ecoFacts dl {
+    display: block;
+  }
+  .ecoFacts dl > div:nth-child(2) {
+    border-top: 1px solid var(--grid);
+  }
+  .ecoTimeline li {
+    grid-template-columns: 1fr;
+  }
+  .ecoTimeline li > button {
+    grid-column: auto;
+  }
+  .ecoTimeline li > svg {
+    display: none;
+  }
+  .ecoProgress .between {
+    align-items: flex-start;
+  }
+}

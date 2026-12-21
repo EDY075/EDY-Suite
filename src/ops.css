@@ -28,7 +28,7 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 0.6rem;
   border-top: 1px solid var(--grid);
-  padding: 1rem 1.3rem;
+  padding: 1rem var(--gutter);
   font-size: 0.84rem;
 }
 .ops-line small {

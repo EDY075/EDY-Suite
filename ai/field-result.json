@@ -1,0 +1,61 @@
+{
+  "n": 45,
+  "correct": 42,
+  "accuracy": 0.9333333333333333,
+  "by_area": {
+    "sales": {
+      "n": 5,
+      "correct": 4
+    },
+    "wms": {
+      "n": 5,
+      "correct": 5
+    },
+    "tms": {
+      "n": 5,
+      "correct": 4
+    },
+    "fiscal": {
+      "n": 5,
+      "correct": 4
+    },
+    "lab": {
+      "n": 5,
+      "correct": 5
+    },
+    "bi": {
+      "n": 5,
+      "correct": 5
+    },
+    "connect": {
+      "n": 5,
+      "correct": 5
+    },
+    "flow": {
+      "n": 5,
+      "correct": 5
+    },
+    "helpdesk": {
+      "n": 5,
+      "correct": 5
+    }
+  },
+  "errors": [
+    {
+      "text": "Quero rever o carrinho do meu último PV.",
+      "area": "sales",
+      "prediction": "lab"
+    },
+    {
+      "text": "A Via Cinza já coletou a encomenda?",
+      "area": "tms",
+      "prediction": "wms"
+    },
+    {
+      "text": "Confere a sequência de dígitos na chave do documento auxiliar.",
+      "area": "fiscal",
+      "prediction": "tms"
+    }
+  ],
+  "cross_entropy": 0.244115
+}

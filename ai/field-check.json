@@ -1,0 +1,65 @@
+{
+  "sales": [
+    "Dá pra puxar os dados de quem me comprou três leitores na sexta?",
+    "A negociação da Livraria Mirante entrou no sistema de vendas?",
+    "Quero adicionar o contato do comprador no cadastro da rede.",
+    "Quanto custa cada item que o Edson encomendou nessa proposta?",
+    "Quero rever o carrinho do meu último PV."
+  ],
+  "wms": [
+    "Consigo atender mais uma loja com as peças que ficaram nas estantes?",
+    "Tem palete no corredor três esperando conferência de estoque?",
+    "Posso conferir quantas caixas o estoquista já apanhou?",
+    "Meu saldo disponível diminuiu depois da reserva?",
+    "Qual o nível da prateleira dos fones sem fio?"
+  ],
+  "tms": [
+    "A loja disse que ninguém apareceu com os volumes, consigo ver o percurso?",
+    "Quais cargas estão em rota de distribuição pro Sul?",
+    "A Via Cinza já coletou a encomenda?",
+    "O responsável da obra assinou o comprovante do motorista?",
+    "Despacharam em duas viagens ou foi tudo no mesmo caminhão?"
+  ],
+  "fiscal": [
+    "A nota eletrônica da padaria ficou com quantas unidades a mais?",
+    "Foi denegada a emissão do documento pelo fisco?",
+    "Confere a sequência de dígitos na chave do documento auxiliar.",
+    "Na minha NF deu uma diferença de trinta centavos.",
+    "A tributação está correta pra essa operação interestadual?"
+  ],
+  "lab": [
+    "Preciso montar um teste do pedido em TLPP.",
+    "Como representamos o código do fornecedor no Protheus?",
+    "Quero revisar os campos C5 antes de rodar a simulação.",
+    "Quais itens não têm correspondência no cadastro da unidade 08?",
+    "Cadê a versão original do recibo do laboratório?"
+  ],
+  "bi": [
+    "Os resultados do trimestre mostram tendência de alta?",
+    "Onde comparo o volume de cada centro de distribuição?",
+    "Quero baixar o gráfico de receita acumulada.",
+    "No resumo do mês, dá pra ver a fatia dos cancelamentos?",
+    "Quanto entrou de vendas por dia em média na quinzena?"
+  ],
+  "connect": [
+    "O servidor da loja respondeu à chamada REST?",
+    "Houve retentativa depois que o sistema de destino voltou ao ar?",
+    "A nova rota de integração já recebeu o payload?",
+    "Onde vejo os jobs que ficaram enfileirados ontem?",
+    "Os códigos sincronizaram entre as duas plataformas?"
+  ],
+  "flow": [
+    "A assinatura do gerente resolve ou preciso de uma segunda alçada?",
+    "Consigo consultar o parecer do comitê que recusou a compra?",
+    "Preciso corrigir uma requisição que voltou para o solicitante.",
+    "O documento chegou na etapa de aprovação da matriz?",
+    "Quem dá o próximo aceite no processo do Fluig?"
+  ],
+  "helpdesk": [
+    "Com qual analista ficou meu caso na central de serviços?",
+    "Desbloqueio de usuário ainda está dentro do prazo de atendimento?",
+    "O protocolo da assistência técnica já foi encerrado?",
+    "O time do suporte respondeu à reclamação do Rafael?",
+    "Quem abriu o ticket que está como prioridade máxima?"
+  ]
+}

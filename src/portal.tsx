@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  Network,
   Truck,
   PackageCheck,
   ClipboardList,
@@ -41,6 +42,7 @@ type Task = {
 };
 type Summary = {
   stats: Record<string, number>;
+  scenario?: { id: number; next: string | null };
   list: Order[];
   order?: Order & { name: string; sku: string };
   tasks: Task[];
@@ -147,12 +149,19 @@ export function Hub({
             · {demo ? "Matriz · São Paulo" : "Operação integrada"}
           </p>
         </div>
-        {can("sales") && (
-          <button className="primary" onClick={() => navigate("sales")}>
-            <ReceiptText />
-            Ver pedidos
-          </button>
-        )}
+        <div className="actions">
+          {can("scenario") && (
+            <button className="btn" onClick={() => navigate("scenario")}>
+              <Network /> Conhecer o ecossistema
+            </button>
+          )}
+          {can("sales") && (
+            <button className="primary" onClick={() => navigate("sales")}>
+              <ReceiptText />
+              Ver pedidos
+            </button>
+          )}
+        </div>
       </div>
       <section aria-label="Operação atual" className="metrics panel">
         {(
@@ -255,6 +264,16 @@ export function Hub({
               <button onClick={() => navigate("tms", o.id)}>
                 <Truck />
                 Rastreio · {d.transport.tracking}
+              </button>
+            )}
+            {d.scenario && (
+              <button
+                onClick={() => {
+                  location.hash = "scenario?run=" + d.scenario!.id;
+                }}
+              >
+                <Network />
+                {d.scenario.next ? "Continuar percurso" : "Ver percurso"}
               </button>
             )}
             <small>Atualizado em {date(o.updatedAt)}</small>
@@ -395,7 +414,9 @@ export function Hub({
     </>
   );
 }
+import { History, type Guidance, type Queue } from "./copilot";
 type Answer = {
+  runId?: number;
   pv: number;
   area: Area;
   mode: string;
@@ -404,14 +425,62 @@ type Answer = {
   draft: string;
 };
 export function Assistant({
+  queue,
+  initial,
+  simulation,
   close,
   api,
   actor,
   canWrite,
   navigate,
   notify,
-}: Props & { close: () => void }) {
+}: Props & { queue: Queue; initial: string; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [guide, describe] = useState<Guidance>();
+  const [history, showHistory] = useState(!initial && queue.count > 0);
+  function open(link: Guidance["links"][number]) {
+    if (link.days) {
+      wait(true);
+      fail("");
+      void import("./bi")
+        .then(async ({ exportCsv }) =>
+          exportCsv(
+            await api<Parameters<typeof exportCsv>[0]>(
+              "/bi/summary?days=" + link.days,
+            ),
+          ),
+        )
+        .catch((e) => fail(err(e)))
+        .finally(() => wait(false));
+      return;
+    }
+    if (link.source) {
+      const path = "#" + link.area + "?import=" + link.source;
+      if (location.hash === path)
+        window.history.replaceState(null, "", "#" + link.area);
+      location.hash = path;
+      close();
+      return;
+    }
+    if (link.run) {
+      location.hash = "scenario?run=" + link.run;
+      close();
+    } else navigate(link.area, link.id);
+  }
+  async function command(id: string, stop = false) {
+    wait(true);
+    fail("");
+    try {
+      await queue.command(id, stop);
+      describe(undefined);
+      change("");
+      showHistory(true);
+    } catch (e) {
+      fail(err(e));
+    } finally {
+      wait(false);
+    }
+  }
   const [text, change] = useState(""),
     [result, set] = useState<Answer>(),
     [busy, wait] = useState(false),
@@ -421,15 +490,29 @@ export function Assistant({
   const key = useRef(crypto.randomUUID());
   useEffect(() => {
     dialog.current?.showModal();
+    if (initial) void search(initial);
   }, []);
   async function search(q: string) {
     change(q);
+    describe(undefined);
+    showHistory(false);
     set(undefined);
     wait(true);
     fail("");
     edit(null);
     try {
-      const a = await api<Answer>("/hub/ask", { text: q });
+      const a = await api<Answer | Guidance>("/hub/prepare", {
+        text: q,
+        context: selectedId() || undefined,
+      });
+      if ("answer" in a) {
+        if (a.show && a.links[0]) {
+          open(a.links[0]);
+          return;
+        }
+        describe(a);
+        return;
+      }
       set(a);
       target(a.area);
       key.current = crypto.randomUUID();
@@ -456,143 +539,251 @@ export function Assistant({
         </button>
       </header>
       <div className="inner">
-        <form
-          className="query"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void search(text);
-          }}
-        >
-          <input
-            required
-            minLength={2}
-            maxLength={240}
-            aria-label="Consulta"
-            placeholder="Onde está o PV-00001?"
-            value={text}
-            onChange={(e) => {
-              change(e.target.value);
-              set(undefined);
-              edit(null);
-            }}
-            disabled={busy}
-          />
-          <button className="primary" disabled={busy} aria-label="Consultar">
-            <Search />
+        <div className="workerTabs">
+          <button aria-pressed={!history} onClick={() => showHistory(false)}>
+            Consulta e ações
           </button>
-        </form>
-        {!busy && !result && (
-          <div className="stack">
-            <small>Consultas sugeridas</small>
-            {[
-              "Onde está o PV-00001?",
-              ...(allowed(actor.role, "wms")
-                ? ["Quais produtos têm saldo em estoque?"]
-                : []),
-              ...(allowed(actor.role, "fiscal")
-                ? ["Quais notas precisam de conferência?"]
-                : []),
-              ...(allowed(actor.role, "tms")
-                ? [
-                    "Como estão as entregas?",
-                    "O que está em rota para Fortaleza?",
-                  ]
-                : []),
-              ...(allowed(actor.role, "batches")
-                ? ["Quais grupos têm entrega parcial?"]
-                : []),
-              ...(allowed(actor.role, "ops")
-                ? ["Como está a fila de envios?"]
-                : []),
-            ].map((q) => (
-              <button key={q} className="between btn" onClick={() => search(q)}>
-                {q}
-              </button>
-            ))}
-          </div>
-        )}
-        {busy && <p role="status">Consultando a operação local…</p>}
-        {result && (
+          <button aria-pressed={history} onClick={() => showHistory(true)}>
+            Execuções{queue.count ? " · " + queue.count : ""}
+          </button>
+        </div>
+        {history ? (
+          <History
+            queue={queue}
+            open={open}
+            busy={busy}
+            stop={(id) => void command(id, true)}
+          />
+        ) : (
           <>
-            <div className="between">
-              <h3>{result.source}</h3>
-              <small>{result.mode}</small>
-            </div>
-            <div>
-              {result.facts.length ? (
-                result.facts.map((f, i) => (
-                  <div key={i} className="fact">
-                    {f}
-                  </div>
-                ))
-              ) : (
-                <p>Não encontrei registros para essa consulta.</p>
-              )}
-            </div>
-            <div className="actions">
-              <button
-                className="btn"
-                onClick={() => navigate(result.area, result.pv)}
-              >
-                Abrir {areaName[result.area]}
-              </button>
-              {canWrite && title === null && (
-                <button className="link" onClick={() => edit(result.draft)}>
-                  <Plus />
-                  Preparar tarefa
-                </button>
-              )}
-            </div>
-            {title !== null && (
-              <form
-                className="stack"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  wait(true);
-                  try {
-                    await api("/hub/task", { title, area }, key.current);
-                    notify("Tarefa criada na Central");
-                    close();
-                  } catch (e) {
-                    fail(err(e));
-                  } finally {
-                    wait(false);
-                  }
+            <form
+              className="query"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void search(text);
+              }}
+            >
+              <input
+                required
+                minLength={2}
+                maxLength={240}
+                aria-label="Consulta"
+                placeholder="Onde está o PV-00001?"
+                value={text}
+                onChange={(e) => {
+                  change(e.target.value);
+                  describe(undefined);
+                  fail("");
+                  set(undefined);
+                  edit(null);
                 }}
+                disabled={busy}
+              />
+              <button
+                className="primary"
+                disabled={busy}
+                aria-label="Consultar"
               >
-                <label>
-                  Tarefa
-                  <input
-                    required
-                    minLength={4}
-                    maxLength={150}
-                    value={title}
-                    onChange={(e) => edit(e.target.value)}
-                  />
-                </label>
-                <label>
-                  Destino
-                  <select
-                    value={area}
-                    onChange={(e) => target(e.target.value as Area)}
+                <Search />
+              </button>
+            </form>
+            {!busy && !result && !guide && (
+              <div className="examples">
+                <p className="workerHelp">
+                  {selectedId()
+                    ? "Pedido selecionado · " + orderNo(selectedId()) + ". "
+                    : ""}
+                  {canWrite
+                    ? "Consulte um registro ou peça uma ação. Confira os dados e confirme antes de executar."
+                    : "Consulte os registros disponíveis para o seu perfil."}
+                </p>
+                {[
+                  "O que você pode fazer?",
+                  "Onde está o PV-00001?",
+                  ...(allowed(actor.role, "bi")
+                    ? ["Exportar relatório de 7 dias"]
+                    : []),
+                  "Minhas tarefas",
+                  ...(canWrite && allowed(actor.role, "fiscal")
+                    ? ["Criar tarefa em Fiscal: conferir fatura"]
+                    : []),
+                  ...(canWrite && allowed(actor.role, "wms") && selectedId()
+                    ? ["Reservar " + orderNo(selectedId())]
+                    : []),
+                  ...(simulation && actor.role === "admin"
+                    ? [
+                        "Executar venda completa em segundo plano",
+                        "Como está o último percurso?",
+                      ]
+                    : []),
+                  ...(allowed(actor.role, "wms")
+                    ? ["Quais produtos têm saldo em estoque?"]
+                    : []),
+                  ...(allowed(actor.role, "fiscal")
+                    ? ["Quais notas precisam de conferência?"]
+                    : []),
+                  ...(allowed(actor.role, "tms")
+                    ? [
+                        "Como estão as entregas?",
+                        "O que está em rota para Fortaleza?",
+                      ]
+                    : []),
+                  ...(allowed(actor.role, "batches")
+                    ? ["Quais grupos têm entrega parcial?"]
+                    : []),
+                  ...(allowed(actor.role, "ops")
+                    ? ["Como está a fila de envios?"]
+                    : []),
+                ].map((q) => (
+                  <button key={q} className="between" onClick={() => search(q)}>
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
+            {busy && <p role="status">Consultando a operação local…</p>}
+            {guide && (
+              <>
+                {guide.answer !== guide.proposal?.label && (
+                  <div className="fact">{guide.answer}</div>
+                )}
+                {guide.proposal && (
+                  <div className="workerConfirm">
+                    <h3>{guide.proposal.label}</h3>
+                    <small>
+                      Após confirmar, você pode fechar o assistente. Acompanhe o
+                      resultado em Execuções.
+                    </small>
+                    <div className="actions">
+                      <button
+                        className="primary"
+                        disabled={busy}
+                        onClick={() => void command(guide.proposal!.id)}
+                      >
+                        Confirmar e executar
+                      </button>
+                      <button
+                        className="btn"
+                        disabled={busy}
+                        onClick={() => {
+                          describe(undefined);
+                          change("");
+                          fail("");
+                        }}
+                      >
+                        Descartar
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {guide.links.length > 0 && (
+                  <div className="actions">
+                    {guide.links.map((l, i) => (
+                      <button className="link" key={i} onClick={() => open(l)}>
+                        {l.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {!!guide.choices?.length && (
+                  <div className="examples">
+                    {guide.choices.map((q) => (
+                      <button key={q} onClick={() => void search(q)}>
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+            {result && (
+              <>
+                <div className="between">
+                  <h3>{result.source}</h3>
+                  <small>{result.mode}</small>
+                </div>
+                <div>
+                  {result.facts.length ? (
+                    result.facts.map((f, i) => (
+                      <div key={i} className="fact">
+                        {f}
+                      </div>
+                    ))
+                  ) : (
+                    <p>Não encontrei registros para essa consulta.</p>
+                  )}
+                </div>
+                <div className="actions">
+                  <button
+                    className="btn"
+                    onClick={() => {
+                      if (result.runId) {
+                        location.hash = "scenario?run=" + result.runId;
+                        close();
+                      } else navigate(result.area, result.pv);
+                    }}
                   >
-                    {areas
-                      .filter(
-                        (v) =>
-                          allowed(actor.role, v) &&
-                          (v !== "hub" || actor.role === "admin"),
-                      )
-                      .map((a) => (
-                        <option key={a} value={a}>
-                          {areaName[a]}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                <button className="primary" disabled={busy}>
-                  Confirmar tarefa
-                </button>
-              </form>
+                    Abrir {areaName[result.area]}
+                  </button>
+                  {canWrite && title === null && (
+                    <button className="link" onClick={() => edit(result.draft)}>
+                      <Plus />
+                      Preparar tarefa
+                    </button>
+                  )}
+                </div>
+                {title !== null && (
+                  <form
+                    className="stack"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      wait(true);
+                      try {
+                        await api("/hub/task", { title, area }, key.current);
+                        notify("Tarefa criada na Central");
+                        close();
+                      } catch (e) {
+                        fail(err(e));
+                      } finally {
+                        wait(false);
+                      }
+                    }}
+                  >
+                    <label>
+                      Tarefa
+                      <input
+                        required
+                        minLength={4}
+                        maxLength={150}
+                        value={title}
+                        onChange={(e) => edit(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Destino
+                      <select
+                        value={area}
+                        onChange={(e) => target(e.target.value as Area)}
+                      >
+                        {areas
+                          .filter(
+                            (v) =>
+                              allowed(actor.role, v) &&
+                              (v !== "hub" || actor.role === "admin"),
+                          )
+                          .map((a) => (
+                            <option key={a} value={a}>
+                              {areaName[a]}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                    <button className="primary" disabled={busy}>
+                      Confirmar tarefa
+                    </button>
+                  </form>
+                )}
+              </>
             )}
           </>
         )}

@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache"
 HERE = ROOT / "ai"
 BASE = CACHE / "qwen"
-ADAPTER = HERE / "adapter"
+OUTPUT = HERE
+ADAPTER = OUTPUT / "adapter"
 os.environ.update(HF_HOME=str(CACHE / "ai-hf"), HF_HUB_OFFLINE="1",
                   HF_HUB_DISABLE_TELEMETRY="1", TOKENIZERS_PARALLELISM="false")
 sys.stdout.reconfigure(encoding="utf-8")
@@ -21,8 +22,16 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, set_seed
 from peft import LoraConfig, PeftModel, get_peft_model
+if __package__:
+    from .smoke import CHECKS
+else:
+    from smoke import CHECKS
 
 AREAS = ("sales", "wms", "tms", "fiscal", "lab", "bi", "connect", "flow", "helpdesk")
+PROBES = [
+    ("Onde estão os coletores na prateleira?", "wms"),
+    ("Quais encomendas já chegaram?", "tms"),
+]
 SEED = 741
 EPOCHS = 5
 BATCH = 16
@@ -40,6 +49,11 @@ def load_dataset(name):
     data = json.loads((HERE / (name + ".json")).read_text(encoding="utf-8"))
     if set(data) != set(AREAS):
         raise ValueError("Áreas inválidas")
+    for group in data.values():
+        if not isinstance(group, list) or not group or not all(
+            isinstance(q, str) and q.strip() for q in group
+        ):
+            raise ValueError("Frases inválidas")
     return [(s, i) for i, label in enumerate(AREAS) for s in data[label]]
 
 
@@ -47,7 +61,8 @@ def training_data():
     prefixes = ("Como faço para ", "Quero ", "Preciso ", "Onde posso ", "Você consegue ")
     prompts = load_dataset("prompts")
     variants = load_dataset("variations")
-    return prompts + variants + [
+    operations = load_dataset("operations")
+    return prompts + variants + operations + [
         (("Abrir " if i % 2 else "Onde fica ") + text, label)
         for i, (text, label) in enumerate(variants) if not text.endswith(("?", "."))
     ] + [
@@ -55,8 +70,30 @@ def training_data():
         for i, (text, label) in enumerate(prompts)
     ] + [
         (unicodedata.normalize("NFD", text.lower()).encode("ascii", "ignore").decode() + " agora", label)
-        for text, label in prompts + variants
+        for text, label in prompts + variants + operations
     ]
+
+
+def verify_split():
+    def key(text):
+        text = unicodedata.normalize("NFD", text.casefold())
+        return "".join(c for c in text if c.isalnum())
+
+    classes = {}
+    for text, label in training_data():
+        phrase = key(text)
+        if classes.setdefault(phrase, label) != label:
+            raise ValueError("Rótulos conflitantes no treino.")
+    seen = set(classes)
+    for dataset in ("validation", "holdout", "field-check"):
+        items = load_dataset(dataset)
+        keys = {key(s) for s, _ in items}
+        if len(keys) != len(items) or keys & seen:
+            raise ValueError("Exemplos sobrepostos entre treino, validação e teste.")
+        seen.update(keys)
+    probes = [key(s) for s, _ in PROBES + CHECKS]
+    if len(probes) != len(set(probes)) or set(probes) & seen:
+        raise ValueError("Verificações de seleção sobrepostas.")
 
 
 def load(training):
@@ -95,6 +132,17 @@ def logits(model, tokenizer, texts):
         return model(**encode(tokenizer, texts)).logits.float()
 
 
+@torch.inference_mode()
+def readiness(model, tokenizer):
+    model.eval()
+    passed = 0
+    for i, (text, target) in enumerate(PROBES + CHECKS):
+        confidence, pred = logits(model, tokenizer, [text]).softmax(1).max(1)
+        if AREAS[pred.item()] == target and (i >= len(PROBES) or confidence.item() >= 0.72):
+            passed += 1
+    return passed, len(PROBES) + len(CHECKS)
+
+
 def train(model, tokenizer):
     if ADAPTER.exists():
         raise FileExistsError("Guarde o adaptador anterior antes de treinar.")
@@ -108,6 +156,9 @@ def train(model, tokenizer):
     step = 0
     started = time.monotonic()
     history = []
+    validations = []
+    best = None
+    selected_epoch = 0
     for epoch in range(EPOCHS):
         rng.shuffle(data)
         losses = []
@@ -126,11 +177,39 @@ def train(model, tokenizer):
                 log(f"Passo {step}/{total_steps} | perda {loss.item():.4f}")
         history.append(round(sum(losses) / len(data), 5))
         log(f"Época {epoch+1} | perda média {history[-1]}")
-    model.save_pretrained(ADAPTER, safe_serialization=True, save_embedding_layers=False)
+        report = measure(model, tokenizer, "validation")
+        score = (report["correct"], -report["cross_entropy"])
+        accepted, required = readiness(model, tokenizer)
+        validations.append({"correct": score[0], "cross_entropy": -score[1],
+                            "checks_passed": accepted, "checks_required": required})
+        log(f"Verificações operacionais {accepted}/{required}")
+        if accepted == required and (best is None or score > best):
+            best = score
+            selected_epoch = epoch + 1
+            model.save_pretrained(ADAPTER, safe_serialization=True, save_embedding_layers=False)
+        model.train()
+    if best is None:
+        raise RuntimeError("Nenhuma época atendeu às verificações operacionais.")
+    # O identificador público evita expor o caminho local da estação.
+    config_path = ADAPTER / "adapter_config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config["base_model_name_or_path"] = "Qwen/Qwen2.5-0.5B-Instruct"
+    write_json(config_path, config)
+    (ADAPTER / "README.md").write_text(
+        "# EDY Suite · classificação de intenção\n\n"
+        "Adaptador LoRA para Qwen2.5-0.5B-Instruct. "
+        "Carregue a base da revisão indicada em areas.json. "
+        "Consulte docs/modelo.md no projeto para reprodução, métricas e limites.\n",
+        encoding="utf-8",
+    )
     write_json(ADAPTER / "areas.json", {"areas": AREAS, "revision": REVISION})
-    write_json(HERE / "training.json", {
+    write_json(OUTPUT / "training.json", {
         "seed": SEED, "revision": REVISION, "labels": AREAS,
-        "training_rows": len(data), "unique_prompts": len(load_dataset("prompts")) + len(load_dataset("variations")),
+        "training_rows": len(data), "unique_prompts": sum(
+            len(load_dataset(part)) for part in ("prompts", "variations", "operations")
+        ),
+        "validation_by_epoch": validations,
+        "selected_epoch": selected_epoch,
         "loss_by_epoch": history, "steps": total_steps,
         "trainable_params": sum(p.numel() for p in params),
         "device": torch.cuda.get_device_name() if DEVICE == "cuda" else DEVICE,
@@ -143,21 +222,18 @@ def write_json(path, obj):
 
 
 @torch.inference_mode()
-def measure(model, tokenizer, dataset, filename):
+def measure(model, tokenizer, dataset):
     model.eval()
     holdout = load_dataset(dataset)
-    trained = {" ".join(s.casefold().split()) for s, _ in training_data()}
-    test = {" ".join(s.casefold().split()) for s, _ in holdout}
-    if dataset == "holdout":
-        trained.update(" ".join(s.casefold().split()) for s, _ in load_dataset("validation"))
-    if len(test) != len(holdout) or test & trained:
-        raise ValueError("Sobreposição de exemplos")
+    total_loss = 0.0
     correct = 0
     errors = []
     by_area = {name: {"n": 0, "correct": 0} for name in AREAS}
     for start in range(0, len(holdout), BATCH):
         batch = holdout[start:start+BATCH]
         scores = logits(model, tokenizer, [s for s, _ in batch])
+        labels = torch.tensor([i for _, i in batch], device=DEVICE)
+        total_loss += torch.nn.functional.cross_entropy(scores, labels, reduction="sum").item()
         for (s, expected), pred in zip(batch, scores.argmax(1).tolist()):
             area = AREAS[expected]
             by_area[area]["n"] += 1
@@ -167,15 +243,22 @@ def measure(model, tokenizer, dataset, filename):
             else:
                 errors.append({"text": s, "area": area, "prediction": AREAS[pred]})
     result = {"n": len(holdout), "correct": correct, "accuracy": correct / len(holdout),
-              "by_area": by_area, "errors": errors}
-    write_json(HERE / filename, result)
-    log(f"Acertos {correct}/{len(holdout)}")
+              "by_area": by_area, "errors": errors,
+              "cross_entropy": round(total_loss / len(holdout), 6)}
+    log(f"{dataset} | Acertos {correct}/{len(holdout)}")
+    return result
+
+
+@torch.inference_mode()
+def validate(model, tokenizer):
+    write_json(OUTPUT / "validation-result.json", measure(model, tokenizer, "validation"))
 
 
 @torch.inference_mode()
 def evaluate(model, tokenizer):
-    measure(model, tokenizer, "validation", "validation-result.json")
-    measure(model, tokenizer, "holdout", "evaluation.json")
+    validate(model, tokenizer)
+    write_json(OUTPUT / "evaluation.json", measure(model, tokenizer, "holdout"))
+    write_json(OUTPUT / "field-result.json", measure(model, tokenizer, "field-check"))
 
 
 @torch.inference_mode()
@@ -198,7 +281,15 @@ def serve(model, tokenizer):
 
 
 if __name__ == "__main__":
-    commands = {"train": train, "evaluate": evaluate, "serve": serve}
-    if len(sys.argv) != 2 or sys.argv[1] not in commands:
-        sys.exit("Uso: model.py train | evaluate | serve")
+    commands = {"train": train, "validate": validate, "evaluate": evaluate, "serve": serve}
+    if len(sys.argv) not in (2, 3) or sys.argv[1] not in commands:
+        sys.exit("Uso: model.py train | validate | evaluate | serve [experimento]")
+    if len(sys.argv) == 3:
+        name = sys.argv[2]
+        if not name.isascii() or not name.replace("-", "").isalnum():
+            sys.exit("Nome de experimento inválido.")
+        OUTPUT = CACHE / name
+        ADAPTER = OUTPUT / "adapter"
+    if sys.argv[1] != "serve":
+        verify_split()
     commands[sys.argv[1]](*load(sys.argv[1] == "train"))

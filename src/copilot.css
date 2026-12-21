@@ -1,0 +1,96 @@
+.worker article {
+  padding: 1rem 0;
+  display: grid;
+  gap: 0.55rem;
+  overflow-wrap: anywhere;
+}
+.worker article + article {
+  border-top: 1px solid var(--line);
+}
+.worker strong {
+  color: var(--accent);
+  font-size: 0.86rem;
+}
+.worker strong:is([data-state="error"], [data-state="review"]) {
+  color: var(--danger);
+}
+.worker p,
+.workerTabs + small,
+.workerHelp {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 0.9rem;
+}
+.workerTabs {
+  display: flex;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.workerTabs button {
+  border-radius: 0;
+  padding: 0.65rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+.workerTabs button[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.askBtn {
+  position: relative;
+}
+.askBtn i {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  min-width: 1.18rem;
+  background: var(--accent);
+  color: var(--on);
+  font: inherit;
+  font-size: 0.75rem;
+  border-radius: 1rem;
+  text-align: center;
+}
+.assistant .fact {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.workerConfirm {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+  border-radius: 0.55rem;
+}
+.assistant .examples {
+  display: grid;
+  gap: 0;
+}
+.assistant .examples button {
+  justify-content: flex-start;
+  padding: 0.7rem 0.25rem;
+  text-align: left;
+  line-height: 1.45;
+  border-radius: 0;
+  border-bottom: 1px solid var(--grid);
+}
+.assistant .examples button:last-child {
+  border: 0;
+}
+.assistant .examples button:hover {
+  color: var(--accent);
+  background: var(--soft);
+}
+.assistant .inner {
+  padding-top: 0.5rem;
+}
+.assistant .actions button,
+.assistant button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.toast {
+  max-width: min(28rem, 92vw);
+  overflow-wrap: anywhere;
+}

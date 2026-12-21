@@ -13,7 +13,7 @@
   display: grid;
   align-items: center;
   gap: 1rem;
-  padding: 1.12rem 1.35rem;
+  padding: 1.125rem var(--gutter);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -32,7 +32,7 @@
   max-width: 100%;
 }
 .bt-row:hover {
-  background: color-mix(in srgb, var(--panel), var(--accent) 3%);
+  background: var(--hover);
 }
 .bt-row small,
 .bt-return small {
@@ -57,7 +57,7 @@
   color: var(--muted);
 }
 .bt-state.shipped {
-  color: var(--blue);
+  color: var(--info);
 }
 .bt-totals {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.75rem), 1fr));
@@ -115,7 +115,7 @@
   display: grid;
   gap: 0.5rem;
   background: var(--bg);
-  border-radius: 7px;
+  border-radius: var(--corner);
   padding: 1rem;
 }
 .bt-confirm {

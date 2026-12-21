@@ -15,7 +15,7 @@ A demonstração local em 3410 é aberta e usa dados fictícios. Conecte somente
 | Expor a trilha de outra empresa                                                     | Uma fila administrativa por empresa. Eventos sem identidade confirmada ficam fora das tabelas das empresas.                                               | [Isolamento e perfis](../tests/platform.test.ts)                                                 |
 | Trocar arquivos entre instalações ou recuperar apenas parte de um lote              | Perfil, identificação de empresa, inventário de bases e versão conferidos. A recuperação usa um diretório novo.                                           | [Ensaio de restauração](../tests/recovery.test.ts)                                               |
 
-A Central oferece o resumo dos pedidos da empresa para todos os perfis dela, inclusive nome comercial, produto e cidade. Priorize dados fictícios até validar a necessidade de acesso por função. O modelo local sugere uma área e a API aplica as permissões antes de ler os dados. O assistente pode preparar uma tarefa. A gravação exige confirmação. Os comandos de devolução, despacho e envio ficam nas telas operacionais.
+A Central oferece o resumo dos pedidos da empresa para todos os perfis dela, inclusive nome comercial, produto e cidade. Priorize dados fictícios até validar a necessidade de acesso por função. O modelo local sugere uma área e a API aplica as permissões antes de ler os dados. O [assistente](assistente.md) exige confirmação para executar as ações do catálogo, inclusive devolução e despacho. O envio externo continua fora da fila. Consulte os [testes de isolamento, retomada e concorrência](../tests/jobs.test.ts).
 
 ## Atualizar uma instalação
 

@@ -19,7 +19,7 @@ if __name__ == "__main__":
     requests.extend(json.dumps({"id": i, "text": text}, ensure_ascii=False)
                     for i, (text, _) in enumerate(CHECKS))
     result = subprocess.run(
-        [sys.executable, str(Path(__file__).with_name("model.py")), "serve"],
+        [sys.executable, str(Path(__file__).with_name("model.py")), "serve", *sys.argv[1:]],
         encoding="utf-8", input="\n".join(requests) + "\n",
         stdout=subprocess.PIPE, timeout=180, check=True,
     )

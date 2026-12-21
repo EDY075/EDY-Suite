@@ -36,7 +36,7 @@ Na versão 0.1, três execuções locais com Node 24.21.0 passaram pelas asserç
 | 2        |         1.152 |      9,92 |     15,59 |     17,92 |
 | 3        |         1.045 |     10,90 |     17,56 |     20,93 |
 
-Na versão 0.2.0, uma rodada de 864 requisições e 144 pedidos passou com 941 requisições por segundo. A mediana foi 12,28 ms, o p95 foi 18,91 ms e o p99 foi 20,78 ms. O teste usou SQLite em memória e não mediu disco, rede pública, inferência nem autenticação federada.
+Na versão 0.3.0, uma rodada de 864 requisições e 144 pedidos passou com 1.139 requisições por segundo. A mediana foi 10,05 ms, o p95 foi 14,69 ms e o p99 foi 17,76 ms. O teste usou SQLite em memória e não mediu disco, rede pública, inferência nem autenticação federada.
 
 São amostras curtas para acompanhar regressões locais. A medição exclui persistência em disco, autenticação, TLS, rede externa, inferência e integrações. Antes de estimar capacidade em produção, repita a carga no ambiente de destino com volume representativo de dados e duração maior.
 

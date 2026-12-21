@@ -274,8 +274,37 @@ export function read(
     ...returned,
     netCents: totals.cents - returned.returnedCents,
   };
+  const hasScenarios = db
+    .prepare(
+      "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='scenario_runs'",
+    )
+    .get();
+  const journeys = hasScenarios
+    ? (db
+        .prepare(
+          `
+    SELECT count(*) orders,
+           count(r.ticket) tickets,
+           count(*) FILTER (WHERE r.ticket IS NOT NULL AND o.status!='delivered') openTickets,
+           count(*) FILTER (WHERE c.receivedAt IS NOT NULL) settled,
+           coalesce(sum(c.cents) FILTER(WHERE c.receivedAt IS NULL),0) dueCents,
+           coalesce(sum(c.cents) FILTER(WHERE c.receivedAt IS NOT NULL),0) paidCents
+    FROM scenario_runs r JOIN orders o ON r.orderId=o.id
+    LEFT JOIN scenario_receivables c ON c.orderId=r.orderId
+    WHERE o.createdAt>? AND o.createdAt<=? AND o.status!='cancelled'`,
+        )
+        .get(start, now) as {
+        orders: number;
+        tickets: number;
+        openTickets: number;
+        settled: number;
+        dueCents: number;
+        paidCents: number;
+      })
+    : undefined;
   return {
     days,
+    journeys: journeys?.orders ? journeys : undefined,
     physical,
     now,
     start,

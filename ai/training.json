@@ -12,17 +12,50 @@
     "flow",
     "helpdesk"
   ],
-  "training_rows": 1215,
-  "unique_prompts": 450,
-  "loss_by_epoch": [
-    3.26166,
-    1.35102,
-    0.24128,
-    0.0568,
-    0.0193
+  "training_rows": 1755,
+  "unique_prompts": 720,
+  "validation_by_epoch": [
+    {
+      "correct": 40,
+      "cross_entropy": 1.983673,
+      "checks_passed": 1,
+      "checks_required": 8
+    },
+    {
+      "correct": 77,
+      "cross_entropy": 0.372274,
+      "checks_passed": 7,
+      "checks_required": 8
+    },
+    {
+      "correct": 84,
+      "cross_entropy": 0.270974,
+      "checks_passed": 7,
+      "checks_required": 8
+    },
+    {
+      "correct": 83,
+      "cross_entropy": 0.283885,
+      "checks_passed": 8,
+      "checks_required": 8
+    },
+    {
+      "correct": 83,
+      "cross_entropy": 0.472698,
+      "checks_passed": 8,
+      "checks_required": 8
+    }
   ],
-  "steps": 380,
+  "selected_epoch": 4,
+  "loss_by_epoch": [
+    3.07096,
+    0.8836,
+    0.14146,
+    0.04395,
+    0.02266
+  ],
+  "steps": 550,
   "trainable_params": 548736,
   "device": "NVIDIA GeForce RTX 3060 Ti",
-  "seconds": 44.01
+  "seconds": 62.3
 }

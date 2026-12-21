@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { buildApp } from "../server/app.ts";
 const suite = await buildApp({ demo: true });
@@ -280,6 +280,151 @@ async function matrix() {
   const download = p.waitForEvent("download");
   await click("Exportar CSV");
   assert.ok((await download).suggestedFilename().endsWith(".csv"));
+  await go("scenario");
+  await p.getByRole("heading", { name: "Ecossistema EDY" }).waitFor();
+  await p.locator(".toast").waitFor({ state: "hidden", timeout: 7000 });
+  await snap("map-light");
+  await click("Alternar tema");
+  await scan("map");
+  await snap("map");
+  assert.equal(await p.locator(".ecoGrid button").count(), 12);
+  for (const item of await p.locator(".ecoGrid button").all()) {
+    await item.click();
+    assert.equal(await item.getAttribute("aria-pressed"), "true");
+  }
+  await p.getByLabel("Escolha uma situação").selectOption("retry");
+  await click("Iniciar venda");
+  const nextAction = p.locator(".ecoDecision .primary");
+  const advance = async () => {
+    const response = p.waitForResponse((r) =>
+      r.url().endsWith("/api/scenario/advance"),
+    );
+    await nextAction.click();
+    const r = await response;
+    assert.ok(r.ok(), await r.text());
+    const run = await r.json();
+    await p
+      .locator(".ecoTimeline li")
+      .first()
+      .getByRole("heading", { name: run.events.at(-1).title, exact: true })
+      .waitFor();
+    return run;
+  };
+  await click("Executar automático");
+  await click("Alternar tema");
+  await click("Alternar tema");
+  await p
+    .locator(".ecoTimeline li")
+    .first()
+    .getByText("Pedido confirmado")
+    .waitFor({ timeout: 7500 });
+  await click("Pausar");
+  await p.reload();
+  await p
+    .locator(".ecoTimeline li")
+    .first()
+    .getByText("Pedido confirmado")
+    .waitFor();
+  let run;
+  for (let n = 0; n < 10; n++) {
+    run = await advance();
+    if (run.events.at(-1).failed) break;
+  }
+  assert.equal(run.next, "fiscal");
+  await p.getByRole("button", { name: "Corrigir e reenviar" }).waitFor();
+  await snap("refusal");
+  await scan("refusal");
+  await p.locator(".ecoTimeline li").first().getByRole("button").click();
+  await p.locator("dialog[open] pre").waitFor();
+  await scan("receipt");
+  await click("Fechar");
+  await advance();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await click("Executar automático");
+  await click("Abrir menu");
+  await p.keyboard.press("Escape");
+  await p.getByRole("button", { name: "Executar automático" }).waitFor();
+  for (let n = 0; n < 9; n++) {
+    run = await advance();
+    if (!run.next) break;
+  }
+  assert.equal(run.receivedCents, 150000);
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await click("Perguntar ao assistente");
+  await p.locator(".fact").filter({ hasText: "Pagamento recebido" }).waitFor();
+  await click("Fechar");
+  const exporting = p.waitForEvent("download");
+  await click("Exportar JSON");
+  const receipt = JSON.parse(
+    readFileSync(await (await exporting).path(), "utf8"),
+  );
+  assert.equal(receipt.simulation, true);
+  assert.equal(receipt.run.events.length, 14);
+  await scan("paid");
+  await snap("paid");
+  await click("Conferir indicadores");
+  await p.getByRole("region", { name: "Percursos do ecossistema" }).waitFor();
+  await scan("summary");
+  const file = p.waitForEvent("download");
+  await click("Exportar CSV");
+  assert.match(
+    readFileSync(await (await file).path(), "utf8"),
+    /Recebido.*150000/,
+  );
+  await go("ops");
+  await click("Percursos");
+  await scan("runs");
+  await click("Ver resultado");
+  await click("Ver pedido na Central");
+  await click("Ver percurso");
+  await p.getByRole("heading", { name: "Venda concluída" }).waitFor();
+  await go("scenario?run=989898");
+  await p.getByRole("alert").waitFor();
+  await click("Visão geral");
+  await p.getByRole("heading", { name: "Ecossistema EDY" }).waitFor();
+
+  await go("hub");
+  const consult = async (text) => {
+    await p.getByLabel("Consulta", { exact: true }).fill(text);
+    await click("Consultar");
+  };
+  await click("Assistente");
+  await consult("Abrir Warehouse");
+  await p.waitForURL("**/#wms");
+  await click("Assistente");
+  await consult("Importar XML");
+  await p.waitForURL("**/#fiscal?import=xml");
+  await p.locator("dialog[open]").waitFor();
+  await click("Fechar");
+  await click("Assistente");
+  await click("Exportar relatório de 7 dias");
+  const report = p.waitForEvent("download");
+  await click("Baixar CSV · 7 dias");
+  assert.match((await report).suggestedFilename(), /7d.csv$/);
+  await consult("Executar venda completa em segundo plano");
+  await p.locator(".workerConfirm").waitFor();
+  await snap("confirm");
+  await scan("confirm");
+  await click("Confirmar e executar");
+  await p.locator(".worker article").first().waitFor();
+  await click("Fechar");
+  await click("Intelligence", p.locator("nav"));
+  await p.waitForURL("**/#bi");
+  await p.locator(".askBtn i").waitFor();
+  await p.locator(".askBtn i").waitFor({ state: "hidden", timeout: 19500 });
+  await click("Assistente");
+  await click("Execuções");
+  await p.locator(".worker").getByText("Concluída", { exact: true }).waitFor();
+  await scan("jobs");
+  await snap("jobs");
+  await p
+    .locator(".worker article")
+    .first()
+    .getByRole("button")
+    .first()
+    .click();
+  await p.getByRole("heading", { name: "Venda concluída" }).waitFor();
+
   writeFileSync(
     path + "report.json",
     JSON.stringify({ checks: checks.length, failures, axe }, null, 2),

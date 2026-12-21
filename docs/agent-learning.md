@@ -8,3 +8,10 @@ O EDY Flow verificou o benefício de uma chave única de criação e versão em 
 - Uma instalação com sete perfis e duas abas atingiu o limite de consultas de sessão em um minuto. A consulta passou para 60 por minuto, mantendo 12 tentativas de login. O proxy informa o IP do cliente apenas pelo endereço interno configurado.
 - A ausência de uma filial precisa ser distinguida de um cadastro novo. A matriz mantém a relação de empresas já criadas. A abertura e o cofre recusam o conjunto incompleto. No Windows os testes precisam fechar cada conexão SQLite antes de remover os diretórios temporários.
 - A revisão de devoluções confirmou que uma entrada em estoque altera o líquido físico e preserva o valor bruto. O Intelligence confere os dois valores com os documentos originais e exporta a diferença.
+
+## Versão 0.3.0
+
+- Um pedido com nota rejeitada podia ser despachado por uma segunda tela. O servidor protege os documentos ativos dentro da transação e os testes exercitam o desvio pelos módulos independentes.
+- A atualização silenciosa do endereço após o início da venda podia reiniciar a tela em uma mudança de tema. A chave da tela acompanha a navegação explícita. A matriz alterna o tema durante a reprodução.
+- A confirmação de uma ação exige uma proposta por conta e por empresa. A execução recuperável grava o documento e o progresso juntos. Verbos como cancelar exigem um objeto inequívoco.
+- O classificador melhorou no teste histórico agregado. A classe de Logística caiu de dez para oito acertos em dez. A avaliação por classe segue necessária.

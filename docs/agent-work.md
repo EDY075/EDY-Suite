@@ -13,3 +13,13 @@ No fechamento, operações mantém o cofre e o backup legado, a implementação 
 Complementos do piloto sob coordenação. A implementação de integração prepara um ensaio offline de contrato do Lab e do processo de aprovação em arquivos próprios. A revisão independente confere novamente o isolamento e o cofre. A coordenação cuida da experiência, do assistente e da verificação do pacote.
 
 A revisão de fechamento indicou três ajustes incorporados pela coordenação. O perfil TLS reserva IPs separados para aplicação e proxy, o retorno OIDC informa as demais abas sobre a troca de conta e a matriz registra as filiais abertas para detectar ausências. Os testes de plataforma e cofre cobrem os cenários locais. O ambiente do provedor corporativo permanece fora desse ensaio.
+
+## Ciclo 0.3
+
+A coordenação mantém os contratos compartilhados, liga a nova área à API, constrói o mapa e o percurso interativo e valida o pacote. A implementação de processos assume server/scenario.ts, seus testes e guia de negócio. A implementação de aprendizagem fica com ai/, server/router.ts, testes do modelo e o guia de reprodução. A revisão independente avalia o fluxo integrado depois da montagem. Somente instalações isoladas com dados de demonstração participam do percurso. Sem escrita nos produtos vizinhos, serviços externos, publicação ou nova gravação neste ciclo.
+A pesquisa editorial fica restrita ao planejamento privado de menções futuras no LinkedIn. A pessoa responsável registra nomes e fontes em artifacts/planejamento-linkedin, sem postagem, marcações, mensagens ou atuação na interface do usuário.
+Revisão de 0.3 em contexto separado e somente leitura. Escopo de estados, integração com módulos, permissões de demonstração, privacidade, fluxo automático e retomada. A coordenação implementa também a conciliação de indicadores.
+
+A equipe de interface assume temas, componentes e marca em CSS, HTML e SVG. A equipe do operador cuida do catálogo interpretado e seus testes. A coordenação implementa a fila persistente, a autorização, o histórico, a navegação e a validação conjunta. Uma revisão separada examina esses contratos.
+
+A revisão do operador encontrou interpretações ambíguas, uma permissão ausente para grupos e o agendamento antecipado da recuperação da fila. A implementação restringiu a gramática, incluiu a criação de grupos, iniciou a recuperação após a validação de identidade e limitou a retenção de resumos. A verificação integrada aprovou 65 testes, 638 combinações de tela, os sete perfis e a troca de sessão em duas abas. O ensaio é local e a demonstração permanece privada.

@@ -1,12 +1,14 @@
 # EDY Suite
 
-**Do pedido à entrega** · Demonstração local em português brasileiro · Versão 0.2.0
+**Da proposta ao recebimento** · Simulação de funcionamento · Versão 0.3.0
 
-Uma distribuidora vendeu quatro coletores. O cliente quer saber se a carga já saiu. Na Central, o atendente acompanha o pedido, confere o despacho e identifica quem precisa agir quando há uma ocorrência.
+Uma distribuidora aceitou a proposta de quatro coletores por R$ 1.500,00. Quanto ainda está disponível no estoque? Quem resolve uma diferença na nota? Quando o valor entra no caixa?
 
-![Central com o pedido PV-00001 em trânsito, rastreio e tarefas](docs/images/hub-ok.png)
+A EDY Suite acompanha a mesma venda nas áreas comercial, fiscal, logística e financeira. O mapa explica o papel de cada produto. O histórico do pedido mostra o que mudou em cada etapa e permite abrir o registro correspondente.
 
-[Arquitetura e próximos marcos](docs/arquitetura.md) · [API](docs/contracts.md) · [Operação e backup](docs/infra.md) · [Modelo e métricas](docs/modelo.md) · [Testes e desempenho](docs/validacao-api.md) · [Interface](docs/verificacao.md) · [Demonstração guiada](docs/video.md)
+![Mapa do ecossistema no tema Argila](docs/images/map-light.png)
+
+[Experimentar a venda](docs/cenario.md) · [Comandos do assistente](docs/assistente.md) · [Arquitetura e próximos marcos](docs/arquitetura.md) · [API](docs/contracts.md) · [Operação e backup](docs/infra.md) · [Modelo e métricas](docs/modelo.md) · [Testes e desempenho](docs/validacao-api.md) · [Interface](docs/verificacao.md) · [Vídeo da versão anterior](docs/video.md)
 
 ## Rodar localmente
 
@@ -18,9 +20,19 @@ npm run build
 npm run demo
 ```
 
-Abra a [Central](http://127.0.0.1:3410/#hub). A primeira inicialização cria uma base fictícia persistente na pasta `data`. A demonstração permite alterações sem login e deve permanecer local. Para testar permissões individuais, use `npm run stack:up` e consulte o [guia do ambiente autenticado](docs/infra.md).
+Abra o [Ecossistema](http://127.0.0.1:3410/#scenario). A primeira inicialização cria uma base de simulação persistente na pasta `data`. A demonstração permite alterações sem login e deve permanecer local. Para testar permissões individuais, use `npm run stack:up` e consulte o [guia do ambiente autenticado](docs/infra.md).
 
-## Acompanhar os quatro coletores
+## Experimente a venda
+
+Escolha **Recusa da nota fiscal** e clique em **Iniciar venda**. Siga uma etapa por vez ou ative **Executar automático**. A nota tem cinco unidades e o pedido tem quatro. A equipe precisa corrigir a quantidade antes de liberar a carga. O recibo preserva a primeira tentativa.
+
+![Conferência do pedido no tema Carvão](docs/images/refusal.png)
+
+Ao final, abra **Conferir indicadores**. O Intelligence diferencia o valor do pedido, a conta a receber e o dinheiro recebido. A [Central](http://127.0.0.1:3410/#hub) permite voltar ao percurso pela referência da venda. O mapa e a simulação usam recibos locais, sem comunicação com a TOTVS.
+
+## Operar os quatro coletores manualmente
+
+O exercício abaixo usa um pedido independente, fora do percurso guiado.
 
 1. Na Central, escolha **PV-00001 · Horizonte Distribuição**. Em Pedidos, confira as quatro unidades de COL-100, a R$ 375,00 cada.
 2. Em **Protheus Lab**, use **Preparar** e **Simular pedido**. Abra o recibo para consultar o mapeamento de cliente e produto.
@@ -50,6 +62,9 @@ flowchart LR
   Enterprise[Enterprise] -->|CSV| BI
   Help[Help Desk] -->|JSON| BI
   Central --> Assistente[Assistente local]
+  Assistente -->|Confirmação| Fila[Fila persistente]
+  Fila -->|Execução por etapa| Percurso[Simulação da venda]
+  Percurso -->|Recebimento| BI
 ```
 
 | Área                                       | O que experimentar                                                                                                              |
@@ -73,11 +88,15 @@ Abra **Pedidos agrupados** e localize **AG-00001** na base de exemplo. Uma parce
 
 ## Assistente em português
 
+Use **Ctrl K** e peça **Executar venda completa em segundo plano**. Confira o resumo e confirme. Continue trabalhando em outro painel. Ao terminar, abra **Execuções** e consulte o percurso. Há [exemplos de consultas e ações](docs/assistente.md) para os dez painéis.
+
+![Resultado do assistente durante o uso do Intelligence](docs/images/jobs.png)
+
 Na demonstração, pergunte “O que está em rota para Fortaleza?”. O assistente consulta as remessas e mostra o pedido da cidade, o rastreio e a previsão de entrega. Use **Preparar tarefa** para revisar o texto e a área antes da confirmação.
 
 ![Pergunta roteada pelo adaptador local para Logística](docs/images/llm.png)
 
-Há duas formas de localizar a área. Referências explícitas seguem regras e o classificador local pode encaminhar perguntas em linguagem natural. A API controla as permissões, os filtros e a criação das tarefas. A base Qwen2.5 de 0,5 bilhão de parâmetros recebeu um ajuste LoRA para nove áreas. O modelo sozinho classificou corretamente 71 de 90 perguntas sintéticas reservadas. Consulte [dados, reprodução e limitações](docs/modelo.md). Sem pesos, a aplicação continua com busca por regras.
+Há duas formas de localizar a área. Referências explícitas seguem regras e o classificador local pode encaminhar perguntas em linguagem natural. A API controla as permissões, os filtros e a execução das ações confirmadas. A base Qwen2.5 de 0,5 bilhão de parâmetros recebeu um ajuste LoRA para nove áreas. O modelo sozinho classificou corretamente 81 de 90 perguntas sintéticas reservadas. Consulte [dados, reprodução e limitações](docs/modelo.md). Sem pesos, a aplicação continua com busca por regras.
 
 ## Verificar a entrega
 
@@ -96,6 +115,6 @@ Há duas formas de localizar a área. Referências explícitas seguem regras e o
 
 ## Escopo do piloto
 
-A instalação autenticada separa as empresas em arquivos SQLite. Cada venda agrupada admite até 20 parcelas com um produto e uma remessa por parcela. A demonstração aberta usa uma empresa fictícia. Veja o [guia de identidade](docs/identity.md), os [controles de acesso](docs/seguranca.md) e o [ensaio de recuperação](docs/recovery.md). O Connect e o Flow usam ambientes locais independentes. As pontes com CRM, Enterprise e Help Desk utilizam arquivos. O laboratório simula a integração com o Protheus, e o Fiscal faz conferência interna. Não há homologação da TOTVS, transmissão à SEFAZ ou integração de rastreio com transportadoras.
+A instalação autenticada separa as empresas em arquivos SQLite. Cada venda agrupada admite até 20 parcelas com um produto e uma remessa por parcela. A demonstração aberta usa uma empresa de demonstração. Veja o [guia de identidade](docs/identity.md), os [controles de acesso](docs/seguranca.md) e o [ensaio de recuperação](docs/recovery.md). O Connect e o Flow usam ambientes locais independentes. As pontes com CRM, Enterprise e Help Desk utilizam arquivos. O laboratório simula a integração com o Protheus, e o Fiscal faz conferência interna. Não há homologação da TOTVS, transmissão à SEFAZ ou integração de rastreio com transportadoras.
 
 A [arquitetura](docs/arquitetura.md) lista os critérios para o piloto e os próximos testes de homologação e operação empresarial. As chaves, bases, cópias de segurança, pesos e arquivos de produção audiovisual permanecem fora do Git.

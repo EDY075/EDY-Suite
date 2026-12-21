@@ -59,7 +59,15 @@ export function overview(
       "SELECT id,at,actor,kind,status FROM ops_events ORDER BY id DESC LIMIT 20",
     )
     .all();
+  const journeys = db
+    .prepare(
+      `SELECT r.id,r.orderId,r.next,e.at,e.title,e.failed,e.ref FROM scenario_runs r
+  JOIN scenario_events e ON e.runId=r.id AND r.version=e.version
+  ORDER BY e.failed DESC,e.at DESC,r.id DESC LIMIT 30`,
+    )
+    .all();
   return {
+    journeys,
     at: Date.now(),
     tenant: actor.tenant || "default",
     stats: totals(db),

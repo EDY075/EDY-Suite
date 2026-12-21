@@ -40,7 +40,7 @@ function example(source: Source) {
     })),
   });
 }
-function exportCsv(s: Summary) {
+export function exportCsv(s: Summary) {
   const t = s.totals;
   const rows: (number | string)[][] = [
     ["Grupo", "Indicador", "Quantidade", "Valor em centavos"],
@@ -54,6 +54,19 @@ function exportCsv(s: Summary) {
       s.physical.returnedCents,
     ],
     ["Pedidos", "Líquido físico", "", s.physical.netCents],
+    ...(s.journeys
+      ? [
+          ["Percursos", "Chamados abertos", s.journeys.openTickets, ""],
+          [
+            "Percursos",
+            "Chamados resolvidos",
+            s.journeys.tickets - s.journeys.openTickets,
+            "",
+          ],
+          ["Percursos", "A receber", "", s.journeys.dueCents],
+          ["Percursos", "Recebido", s.journeys.settled, s.journeys.paidCents],
+        ]
+      : []),
     ...s.timeline.map((b) => [
       "Até",
       new Date(b.end).toISOString(),
@@ -278,9 +291,7 @@ function Imports({
           Apenas os totais ficam salvos.
         </p>
         {file === "example" && (
-          <small>
-            Exemplo selecionado · {sourceName[chosen]} · dados fictícios
-          </small>
+          <small>Exemplo selecionado · {sourceName[chosen]}</small>
         )}
         {error && <p role="alert">{error}</p>}
         <div className="actions">
@@ -477,6 +488,42 @@ export default function Intelligence({
               </button>
             </div>
           </section>
+          {data.journeys && (
+            <section
+              className="panel pad bi-physical"
+              aria-label="Percursos do ecossistema"
+            >
+              <h2>Percursos do ecossistema</h2>
+              <dl>
+                <div>
+                  <dt>Chamados resolvidos</dt>
+                  <dd>
+                    {data.journeys.tickets - data.journeys.openTickets} de{" "}
+                    {data.journeys.tickets}
+                  </dd>
+                </div>
+                <div>
+                  <dt>A receber</dt>
+                  <dd>{money(data.journeys.dueCents)}</dd>
+                </div>
+                <div>
+                  <dt>Recebido</dt>
+                  <dd>{money(data.journeys.paidCents)}</dd>
+                </div>
+              </dl>
+              <div className="between">
+                <p>
+                  Os pedidos do percurso já entram no valor bruto do período. O
+                  saldo a receber começa na autorização da nota.
+                </p>
+                {actor.role === "admin" && (
+                  <button className="link" onClick={() => navigate("scenario")}>
+                    Ver percursos
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
           <div className="bi-grid">
             <Trend key={days} data={data} />
             <section className="panel pad bi-stages">

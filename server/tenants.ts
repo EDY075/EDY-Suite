@@ -11,9 +11,10 @@ import * as fiscal from "./fiscal.ts";
 import * as bi from "./bi.ts";
 import * as hub from "./hub.ts";
 import * as batches from "./batches.ts";
+import * as scenario from "./scenario.ts";
 import * as ops from "./ops.ts";
 import { Problem, type Actor } from "../shared.ts";
-export const modules = { sales, lab, wms, tms, fiscal, bi, batches };
+export const modules = { sales, lab, wms, tms, fiscal, bi, batches, scenario };
 export function atomic<T>(db: DatabaseSync, fn: () => T) {
   db.exec("BEGIN IMMEDIATE");
   try {

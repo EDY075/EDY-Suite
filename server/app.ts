@@ -1,3 +1,5 @@
+import { jobs } from "./jobs.ts";
+import type { Area } from "../shared.ts";
 import Fastify from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import serve from "@fastify/static";
@@ -87,8 +89,39 @@ export async function buildApp(o: Options = {}) {
     users,
     demo ? "demo" : o.fixtures ? "sandbox" : "private",
   );
+  function execute(
+    db: import("node:sqlite").DatabaseSync,
+    a: Actor,
+    area: Area,
+    route: string,
+    body: unknown,
+  ) {
+    if (
+      area === "ops" ||
+      a.role === "viewer" ||
+      !allowed(a.role, area) ||
+      (area === "scenario" && !demo && !o.fixtures)
+    )
+      throw new Problem(403, "Ação restrita.");
+    const path = area + "/" + route;
+    if (demo || o.fixtures) protectScenario(db, path, body);
+    const response = (area === "hub" ? hub : modules[area]).write(
+      db,
+      a,
+      route,
+      body,
+    ) as { id?: number };
+    db.prepare(
+      "INSERT INTO audit(actor,area,route,ref,at) VALUES(?,?,?,?,?)",
+    ).run(a.id, area, route, String(response.id || ""), Date.now());
+
+    return response;
+  }
+  const demoUser: Actor = { id: "demo", name: "Marina Alves", role: "admin" };
+  let assistant: ReturnType<typeof jobs>;
   const model = localRouter(o.model === true);
   app.addHook("onClose", async () => {
+    assistant?.close();
     model.close();
     stores.close();
   });
@@ -163,14 +196,25 @@ export async function buildApp(o: Options = {}) {
         secure: !!o.origin,
         onActor: (r, a) => mark(r, stores.forActor(a), a),
       });
+    assistant = jobs(
+      stores,
+      demo
+        ? [demoUser]
+        : users.map(({ id, name, role, tenant }) => ({
+            id,
+            name,
+            role,
+            tenant,
+          })),
+      demo || !!o.fixtures,
+      execute,
+    );
   } catch (e) {
     stores.close();
     throw e;
   }
   function actor(r: import("fastify").FastifyRequest): Actor {
-    const a: Actor = auth
-      ? auth.actor(r)
-      : { id: "demo", name: "Marina Alves", role: "admin" };
+    const a: Actor = auth ? auth.actor(r) : demoUser;
     if (
       r.headers["x-edy-actor"] !== undefined &&
       r.headers["x-edy-actor"] !== a.id
@@ -191,7 +235,7 @@ export async function buildApp(o: Options = {}) {
   app.get(
     "/api/session",
     { config: { rateLimit: { max: 60, timeWindow: 60000 } } },
-    async (r) => ({ demo, actor: actor(r) }),
+    async (r) => ({ demo, simulation: demo || !!o.fixtures, actor: actor(r) }),
   );
   app.route({
     url: "/api/:area/:route",
@@ -205,7 +249,11 @@ export async function buildApp(o: Options = {}) {
           route: z.string().regex(/^[a-z-]{1,32}$/),
         })
         .parse(r.params);
-      if (!allowed(a.role, area)) throw new Problem(403, "Área restrita.");
+      if (
+        !allowed(a.role, area) ||
+        (area === "scenario" && !demo && !o.fixtures)
+      )
+        throw new Problem(403, "Área restrita.");
       if (r.method === "GET") {
         const query = z.record(z.string(), z.string()).parse(r.query);
         if (area === "ops") {
@@ -213,12 +261,26 @@ export async function buildApp(o: Options = {}) {
           throw new Problem(404, "Consulta desconhecida.");
         }
         if (area !== "hub") return modules[area].read(db, a, route, query);
+        if (route === "jobs") return assistant.history(db, a);
         if (route === "overview") return hub.overview(db, a, query);
         if (route === "services")
           return demo && a.role === "admin" ? hub.services() : [];
         throw new Problem(404, "Consulta desconhecida.");
       }
       if (area === "ops") throw new Problem(403, "Área de leitura.");
+      if (area === "hub" && route === "prepare") {
+        const proposal = assistant.prepare(db, a, r.body);
+        if (proposal) return proposal;
+        return hub.ask(
+          db,
+          a,
+          { text: (r.body as { text: string }).text },
+          model,
+          demo,
+        );
+      }
+      if (area === "hub" && (route === "confirm" || route === "stop"))
+        return assistant.confirm(db, a, r.body, route === "stop");
       if (area === "hub" && route === "ask")
         return hub.ask(db, a, r.body, model, demo);
       if (
@@ -243,15 +305,7 @@ export async function buildApp(o: Options = {}) {
             throw new Problem(409, "Chave já utilizada em outra operação.");
           return JSON.parse(String(before.result));
         }
-        const response = (area === "hub" ? hub : modules[area]).write(
-          db,
-          a,
-          route,
-          r.body,
-        ) as { id?: number };
-        db.prepare(
-          "INSERT INTO audit(actor,area,route,ref,at) VALUES(?,?,?,?,?)",
-        ).run(a.id, area, route, String(response.id || ""), Date.now());
+        const response = execute(db, a, area, route, r.body);
         db.prepare("INSERT INTO operations VALUES(?,?,?,?,?)").run(
           a.id,
           token,
@@ -269,4 +323,50 @@ export async function buildApp(o: Options = {}) {
   if (existsSync("dist/index.html"))
     await app.register(serve, { root: resolve("dist") });
   return app;
+}
+
+// O percurso aplica as alterações pelos próprios serviços de domínio.
+const managedOrders = new Set([
+  "sales/cancel",
+  "sales/send",
+  "wms/reserve",
+  "wms/pick",
+  "wms/release",
+  "tms/ship",
+  "tms/event",
+  "tms/deliver",
+  "lab/simulate",
+  "lab/map",
+]);
+function protectScenario(
+  db: import("node:sqlite").DatabaseSync,
+  path: string,
+  input: unknown,
+) {
+  if (!input || typeof input !== "object") return;
+  const data = input as { id?: unknown; orderId?: unknown };
+  const id = typeof data.id === "number" ? data.id : null;
+  const order = managedOrders.has(path)
+    ? id
+    : (path === "fiscal/import" || path === "fiscal/review") &&
+        typeof data.orderId === "number"
+      ? data.orderId
+      : null;
+  const note = path === "fiscal/review" ? id : null;
+  const task = path === "hub/finish" ? id : null;
+  if (order === null && note === null && task === null) return;
+  const match = db
+    .prepare(
+      "SELECT id FROM scenario_runs WHERE (orderId=? OR noteId=? OR taskId=?) AND (next IS NOT NULL OR ?='sales/send') LIMIT 1",
+    )
+    .get(order, note, task, path);
+  if (match)
+    throw new Problem(
+      409,
+      path === "sales/send"
+        ? "O envio deste pedido é feito no percurso do Ecossistema."
+        : "Continue pelo percurso " +
+            match.id +
+            " em Ecossistema para manter o pedido sincronizado.",
+    );
 }

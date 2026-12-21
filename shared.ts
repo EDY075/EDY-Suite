@@ -1,5 +1,14 @@
 export type Area =
-  "lab" | "sales" | "wms" | "tms" | "fiscal" | "bi" | "hub" | "batches" | "ops";
+  | "lab"
+  | "sales"
+  | "wms"
+  | "tms"
+  | "fiscal"
+  | "bi"
+  | "hub"
+  | "batches"
+  | "ops"
+  | "scenario";
 export type Role =
   "admin" | "lab" | "sales" | "wms" | "tms" | "fiscal" | "viewer";
 export type Actor = { id: string; name: string; role: Role; tenant?: string };
@@ -12,6 +21,8 @@ export type Props = {
   notify: (msg: string) => void;
   navigate: (area: Area, id?: number) => void;
   demo: boolean;
+  simulation: boolean;
+  consult: (q: string) => void;
 };
 export type Product = {
   id: number;
@@ -66,13 +77,14 @@ export const areas: Area[] = [
   "tms",
   "bi",
   "ops",
+  "scenario",
 ];
 export const allowed = (r: Role, a: Area) =>
   r === "admin" ||
   a === "hub" ||
   r === a ||
   (a === "batches" && (r === "sales" || r === "tms")) ||
-  (r === "viewer" && a !== "lab" && a !== "ops");
+  (r === "viewer" && a !== "lab" && a !== "ops" && a !== "scenario");
 export const stageName: Record<Order["status"], string> = {
   confirmed: "Confirmado",
   reserved: "Reservado",
@@ -91,4 +103,5 @@ export const areaName: Record<Area, string> = {
   bi: "Intelligence",
   batches: "Pedidos agrupados",
   ops: "Monitoramento",
+  scenario: "Ecossistema",
 };

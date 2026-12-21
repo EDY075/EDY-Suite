@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import {
   Box,
   Layers3,
+  Network,
   Activity,
   ShieldCheck,
   Truck,
@@ -40,8 +41,10 @@ import {
 import { Hub, Assistant } from "./portal";
 import { selectedId } from "./reference";
 import "./style.css";
+import { useJobs } from "./copilot";
 const screens = {
   hub: Hub,
+  scenario: lazy(() => import("./scenario")),
   batches: lazy(() => import("./batches")),
   ops: lazy(() => import("./ops")),
   lab: lazy(() => import("./lab")),
@@ -53,6 +56,7 @@ const screens = {
 };
 const icons = {
   hub: PanelsTopLeft,
+  scenario: Network,
   batches: Layers3,
   ops: Activity,
   sales: ReceiptText,
@@ -62,7 +66,7 @@ const icons = {
   fiscal: FileCheck2,
   bi: ChartNoAxesCombined,
 };
-type Session = { actor: Actor; demo: boolean };
+type Session = { actor: Actor; demo: boolean; simulation: boolean };
 let account = "";
 function resetView() {
   account = "";
@@ -109,12 +113,14 @@ function App() {
   const [session, set] = useState<Session>(),
     [problem, fail] = useState(""),
     [area, go] = useState<Area>(current),
+    [routeKey, setRouteKey] = useState(location.hash),
     [tick, tock] = useState(0),
     [msg, show] = useState(""),
     [mobile, open] = useState(false),
     [slim, shrink] = useState(localStorage.rail === "1"),
     [light, theme] = useState(localStorage.theme === "light"),
     [assistant, ask] = useState(false);
+  const [question, promptAssistant] = useState("");
   const timer = useRef<number>(0);
   const followed = useRef(selectedId());
   const [checking, check] = useState(true);
@@ -224,8 +230,10 @@ function App() {
       else if (Number.isSafeInteger(previous) && previous > 0)
         followed.current = previous;
       go(current());
+      setRouteKey(location.hash);
       tock((n) => n + 1);
       open(false);
+      promptAssistant("");
       ask(false);
       window.scrollTo(0, 0);
     };
@@ -259,6 +267,7 @@ function App() {
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => show(""), 3200);
   }, []);
+  const queue = useJobs(api, session?.actor.id, assistant, notify);
   if (checking)
     return (
       <main className="login">
@@ -321,12 +330,18 @@ function App() {
     const ref = id || (a === "hub" ? followed.current : 0);
     location.hash = a + (ref ? "?pv=" + ref : "");
     open(false);
+    promptAssistant("");
     ask(false);
   };
   const props: Props = {
     api,
     actor,
     demo,
+    simulation: session.simulation,
+    consult: (q) => {
+      promptAssistant(q);
+      ask(true);
+    },
     navigate,
     tick,
     notify,
@@ -357,8 +372,8 @@ function App() {
         </div>
         <nav aria-label="Produtos">
           {[
-            ["Operação", areas.slice(0, 3)],
-            ["Aplicações", areas.slice(3)],
+            ["Operação", ["scenario", ...areas.slice(0, 3)]],
+            ["Aplicações", areas.slice(3).filter((v) => v !== "scenario")],
           ].map(([title, items]) => (
             <React.Fragment key={String(title)}>
               <small>{String(title)}</small>
@@ -386,10 +401,12 @@ function App() {
           <div className="service">
             <i />
             <div>
-              {demo
-                ? "Demonstração local"
+              {session.simulation
+                ? area === "scenario" || area === "ops"
+                  ? actor.tenant || "Matriz · São Paulo"
+                  : "Simulação de funcionamento"
                 : actor.tenant || "Ambiente autenticado"}
-              <small>EDY Suite · 0.2</small>
+              <small>EDY Suite · 0.3</small>
             </div>
           </div>
           <button
@@ -421,7 +438,7 @@ function App() {
             <Brand />
           </div>
           <div className="crumb">
-            Ecossistema
+            EDY Suite
             <b>{areaName[area]}</b>
           </div>
           <button
@@ -432,6 +449,9 @@ function App() {
           >
             <ScanSearch />
             <span>Assistente</span>
+            {queue.count > 0 && (
+              <i title="Execuções em andamento">{queue.count}</i>
+            )}
             <kbd aria-hidden="true"></kbd>
           </button>
           <button
@@ -445,7 +465,7 @@ function App() {
           <button
             className="icon"
             aria-label="Alternar tema"
-            title={light ? "Usar tema escuro" : "Usar tema claro"}
+            title={light ? "Argila · Usar Carvão" : "Carvão · Usar Argila"}
             onClick={() => theme(!light)}
           >
             {light ? <Moon /> : <Sun />}
@@ -471,13 +491,23 @@ function App() {
         <main>
           {allowed(actor.role, area) ? (
             <Suspense fallback={<p>Abrindo área…</p>}>
-              <Screen {...props} key={location.hash} />
+              <Screen {...props} key={routeKey} />
             </Suspense>
           ) : (
             <h1>Área restrita</h1>
           )}
         </main>
-        {assistant && <Assistant {...props} close={() => ask(false)} />}
+        {assistant && (
+          <Assistant
+            {...props}
+            queue={queue}
+            initial={question}
+            close={() => {
+              promptAssistant("");
+              ask(false);
+            }}
+          />
+        )}
         {msg && (
           <div role="status" className="toast">
             {msg}

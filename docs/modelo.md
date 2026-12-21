@@ -6,33 +6,38 @@ As referências explícitas, como o código de um pedido ou a palavra “chamado
 
 A base [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) foi adaptada para classificação de sequências com [LoRA e PEFT](https://huggingface.co/docs/peft/en/package_reference/lora). O modelo classifica a intenção em nove áreas. Ele não redige respostas abertas, não consulta cadastros diretamente e não aprende com o uso em tempo real.
 
-| Medida          | Valor                                                                                                 |
-| --------------- | ----------------------------------------------------------------------------------------------------- |
-| Base            | Qwen2.5-0.5B-Instruct, revisão `7ae557604adf67be50417f59c2c2f167def9a775`                             |
-| Dados de treino | 450 frases sintéticas em português, 1.215 entradas após variações                                     |
-| Ajuste          | 548.736 parâmetros, LoRA em q_proj e v_proj com posto 8, alpha 16 e dropout 0,05, mais a camada score |
-| Otimização      | AdamW, taxa máxima 0,00035, lote 16, 5 épocas e 380 passos                                            |
-| Execução        | 44,01 s no laço de treino em RTX 3060 Ti com BF16, sem carga inicial                                  |
-| Validação       | 77 acertos em 90 consultas (85,6%)                                                                    |
-| Teste reservado | 71 acertos em 90 consultas (78,9%)                                                                    |
+### Medições da versão 0.3.0
 
-As 90 frases iniciais de validação orientaram a ampliação do vocabulário e das construções de pergunta. A primeira versão acertou 61 delas. Um segundo conjunto, separado, foi usado para o teste final. Cada conjunto tem dez frases por área e o avaliador rejeita duplicatas exatas ignorando caixa e espaços repetidos. Frases com sentido parecido ainda são possíveis. Os resultados medem somente o classificador, sem as regras da API, em dados sintéticos do próprio projeto. O tamanho da amostra impede estimar desempenho em empresas reais com precisão.
+| Conjunto                                | Adaptador anterior |            Atual |
+| --------------------------------------- | -----------------: | ---------------: |
+| Validação                               |           77 de 90 | 83 de 90 (92,2%) |
+| Teste histórico                         |           71 de 90 | 81 de 90 (90,0%) |
+| Segunda amostra, exclusiva desta rodada |        Sem medição | 42 de 45 (93,3%) |
 
-| Área            | Chave    | Acertos no teste, de 10 |
-| --------------- | -------- | ----------------------- |
-| Comercial e CRM | sales    | 5                       |
-| Warehouse       | wms      | 9                       |
-| Logística       | tms      | 10                      |
-| Fiscal          | fiscal   | 9                       |
-| Protheus Lab    | lab      | 8                       |
-| Intelligence    | bi       | 7                       |
-| Connect         | connect  | 6                       |
-| Flow            | flow     | 8                       |
-| Help Desk       | helpdesk | 9                       |
+Cada frase pede a seleção de uma área. As medições consideram apenas a primeira classe prevista pelo adaptador. A aplicação também usa permissões, referências explícitas, um limiar de confiança de 0,72 e regras de busca. A taxa de acerto da classificação não mede se o atendente recebeu a resposta completa.
 
-Exemplos de falha incluem encaminhar uma consulta sobre itens de um pedido ao Warehouse e tratar um evento de sincronização como uma venda. A pontuação softmax pode ser alta nessas situações. Ela não representa uma certeza calibrada. O servidor deve verificar permissões e identificar documentos independentemente da classificação. Uma intenção fora das nove áreas sempre concorre com uma das nove classes. A entrada é truncada em 63 tokens e recebe um token final para classificação.
+| Área            | Chave    | Histórico anterior, de 10 | Histórico atual, de 10 | Segunda amostra, de 5 |
+| --------------- | -------- | ------------------------: | ---------------------: | --------------------: |
+| Comercial e CRM | sales    |                         5 |                      7 |                     4 |
+| Warehouse       | wms      |                         9 |                      9 |                     5 |
+| Logística       | tms      |                        10 |                      8 |                     4 |
+| Fiscal          | fiscal   |                         9 |                      9 |                     4 |
+| Protheus Lab    | lab      |                         8 |                      9 |                     5 |
+| Intelligence    | bi       |                         7 |                     10 |                     5 |
+| Connect         | connect  |                         6 |                      9 |                     5 |
+| Flow            | flow     |                         8 |                     10 |                     5 |
+| Help Desk       | helpdesk |                         9 |                     10 |                     5 |
 
-Para inspecionar o experimento, veja [treino](../ai/training.json), [validação](../ai/validation-result.json) e [erros de teste](../ai/evaluation.json). As entradas originais estão em [prompts](../ai/prompts.json), [variações](../ai/variations.json), [validação](../ai/validation.json) e [teste](../ai/holdout.json).
+A pontuação geral aumentou, com uma regressão em Logística no conjunto histórico. Na nova amostra o modelo interpretou a coleta de uma encomenda pela transportadora como uma consulta de armazém. Também confundiu uma venda com o laboratório e uma chave de documento auxiliar com transporte. Uma pontuação softmax elevada não garante que a resposta esteja correta. Uma pergunta fora das nove áreas sempre concorre com alguma delas.
+
+### Treino e escolha da versão
+
+- O conjunto reúne [perguntas originais](../ai/prompts.json), [variações](../ai/variations.json) e [270 novas perguntas de operação](../ai/operations.json), 30 por área. São 720 entradas em português antes das variações automáticas e 1.755 depois. O classificador lê até 63 tokens de texto e uma posição final.
+- O [registro de treinamento](../ai/training.json) identifica a revisão da base, as perdas por época e o desempenho na validação. O ajuste usa 548.736 parâmetros treináveis, LoRA em q_proj e v_proj com posto 8, alpha 16, dropout 0,05 e a camada score. A execução com AdamW, taxa máxima de 0,00035, lote 16 e cinco épocas percorreu 550 passos em 62,3 segundos no laço de treino e validação da RTX 3060 Ti com BF16.
+- Um candidato com 84 acertos na validação não atingiu o limiar para uma consulta de encomendas já recebidas. A seleção passou a exigir seis classificações do [teste de protocolo](../ai/smoke.py) e duas consultas operacionais acima do limiar. A quarta e a quinta épocas passaram nas oito verificações e acertaram 83 de 90 na [validação](../ai/validation-result.json). A quarta venceu pelo menor valor de entropia cruzada. A avaliação recarregou os pesos salvos.
+- O script verifica sobreposição entre treino, [validação](../ai/validation.json), [teste histórico](../ai/holdout.json), [segunda amostra](../ai/field-check.json) e as oito consultas de seleção. A comparação ignora caixa, pontuação, espaços e acentos. Perguntas semanticamente próximas ainda podem existir.
+- O teste histórico foi medido em versões anteriores e num candidato inicial. Uma de suas frases também integra o [teste funcional da API](../tests/model.mjs), por isso essa frase fica fora da seleção de época. A segunda amostra foi escrita separadamente para conferir a versão indicada pela validação. Nenhum dos dois conjuntos de teste entra no cálculo de gradientes ou na pontuação de seleção. Ambos são pequenos, sintéticos e preparados no próprio projeto. Não estimam com precisão o desempenho em consultas empresariais reais.
+- Consulte os [erros históricos desta versão](../ai/evaluation.json) e os [resultados da segunda amostra](../ai/field-result.json). Preserve um conjunto novo para a próxima rodada de avaliação.
 
 ## Reprodução em Windows
 
@@ -52,13 +57,26 @@ uv pip install --python $py -r ai/requirements.txt
 & $py ai/fetch.py
 ```
 
-Após a preparação, o treino e a inferência funcionam sem rede. Se já houver um `ai/adapter` treinado, pule o treino e execute a avaliação. O comando de treino impede a sobrescrita desse diretório. Para outra rodada, preserve o adaptador anterior e os relatórios em um diretório de experimento separado. A semente fixa auxilia na reprodução e a precisão pode variar conforme o hardware.
+Após a preparação, o treino e a inferência funcionam sem rede. Para usar o pacote EDY-Suite-LoRA-0.3.0.zip, extraia a árvore ai/adapter na raiz de uma instalação sem adaptador. Preserve os pesos anteriores antes de trocar versões e reinicie a instância que usa o modelo.
+
+Com o adaptador instalado, execute a verificação e a avaliação. A avaliação grava os relatórios em ai/.
 
 ```powershell
-& $py ai/model.py train
-& $py ai/model.py evaluate
 & $py ai/smoke.py
+& $py ai/model.py evaluate
+npm run test:model
 ```
+
+Para repetir o treino sem substituir os pesos em uso, escolha um nome ainda livre. O exemplo usa `.cache/rodada-03`. O comando de validação mede apenas o conjunto destinado à seleção. Reserve a avaliação completa para depois de fixar a versão.
+
+```powershell
+& $py ai/model.py train rodada-03
+& $py ai/model.py validate rodada-03
+& $py ai/smoke.py rodada-03
+& $py ai/model.py evaluate rodada-03
+```
+
+Sem nome de experimento, os pesos ficam em ai/adapter e os relatórios em ai/. O treino recusa um diretório de pesos preexistente. A semente fixa ajuda na reprodução e a precisão pode variar conforme o hardware.
 
 O aviso inicial sobre `score.weight` ocorre ao carregar a base sem cabeça de classificação. A próxima etapa treina ou restaura essa camada junto com o adaptador. O teste de protocolo exige seis classificações específicas e o descarte de três entradas inválidas.
 
@@ -66,6 +84,4 @@ O aviso inicial sobre `score.weight` ocorre ao carregar a base sem cabeça de cl
 
 Com `.cache/ml`, `.cache/qwen` e `ai/adapter` presentes, [router.ts](../server/router.ts) inicia o processo sob demanda. Pesos e adaptador ficam fora do pacote de código. A opção `EDY_MODEL=off` desabilita o modelo. O adaptador usa entrada e saída UTF-8 com uma linha JSON por consulta. Uma entrada válida tem a forma `{"id":1,"text":"Como está minha entrega?"}`. A saída tem os campos `id`, `area` e `confidence`. Mensagens técnicas vão para stderr.
 
-No teste local pelo roteador Node, a primeira consulta levou 11,7 s com carregamento e as cinco seguintes levaram de 35 a 39 ms cada. Esse ensaio curto mediu o processo local em série. Não mede a API completa, desempenho sob carga nem tempo garantido de resposta.
-
-Uma próxima rodada deve incluir consultas de vendas e integração com linguagem ambígua, pedidos fora do escopo e verificações por perfil. Use dados revisados e anonimizados, preserve um conjunto inédito por rodada e mantenha ações de escrita sob controle da aplicação.
+No ensaio local da API com base temporária em memória, a primeira resposta levou 5.792 ms com carregamento e as duas seguintes levaram 41 e 50 ms. As três foram atendidas com o modelo local. O teste cobre rota, localização em estoque e chegada das encomendas. A amostra curta em série não mede desempenho sob carga.

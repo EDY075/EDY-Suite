@@ -70,7 +70,7 @@ stateDiagram-v2
 
 Um pedido operacional tem um SKU. Uma [venda agrupada](batches.md) reúne de dois a vinte pedidos, com separação, nota, despacho e entrega por parcela. A devolução física após a entrega registra quantidades e valor pelo preço original, recompõe o estoque e preserva o histórico de transporte. O preço do pedido é copiado na criação. O endereço e o saldo pertencem ao produto. O disponível é a diferença entre saldo físico e reservado. O banco restringe o reservado ao intervalo entre zero e o físico. A separação preserva a reserva. O despacho desconta as duas quantidades na mesma transação. Não existe baixa de estoque ao importar uma nota ou gerar uma simulação.
 
-O Fiscal pode associar uma NF-e ao pedido. Uma divergência cria uma tarefa identificada pela nota. O encaminhamento para revisão exige justificativa. O despacho não depende da conferência neste piloto. Esse ponto precisa de uma política explícita por operação antes de uso empresarial.
+O Fiscal pode associar uma NF-e ao pedido. Uma divergência cria uma tarefa identificada pela nota. O encaminhamento para revisão exige justificativa. Na operação manual independente, a conferência não é pré-requisito do despacho. Na venda guiada, uma recusa fiscal bloqueia a expedição e o recebível. Os demais painéis não podem antecipar as transições de um percurso ativo. Esse ponto precisa de uma política explícita por operação antes de uso empresarial.
 
 O transporte registra eventos e comprovante textual. Cada ocorrência gera uma tarefa distinta. A entrega e a conclusão da tarefa são decisões separadas, para preservar a verificação do ocorrido.
 
@@ -84,6 +84,8 @@ O transporte registra eventos e comprovante textual. Cada ocorrência gera uma t
 | Fiscal       | `fiscal_notes` tem chave de acesso única, vínculo opcional ao pedido, itens e divergências em JSON. `fiscal_events` registra revisões                           |
 | Lab          | `lab_clients`, `lab_products` e `lab_receipts` separam mapeamentos e recibos por empresa e filial                                                               |
 | Intelligence | `bi_feeds` mantém o resumo mais recente de cada origem, com versão, data e totais                                                                               |
+| Simulação    | `scenario_runs`, `scenario_events` e `scenario_receivables` ligam pedido, eventos de integração, chamado e recebimento                                          |
+| Assistente   | `assistant_jobs` registra propostas, confirmação, progresso e destino dentro do banco da empresa                                                                |
 | Plataforma   | `tasks`, `operations`, `audit` e `settings` guardam a fila, repetição de comandos, atividade e perfil da base                                                   |
 
 As escritas locais passam por `BEGIN IMMEDIATE`. Uma versão antiga de documento é recusada com 409. Uma repetição com o mesmo ator, chave, rota e conteúdo recupera o resultado original. A mesma chave com outro conteúdo é recusada. A prévia fiscal e as perguntas do assistente dispensam a persistência de respostas. Falhas de validação desfazem o conjunto da escrita.
@@ -94,7 +96,7 @@ O envio ao Connect grava a intenção antes da chamada HTTP. Uma falha de comuni
 
 A demonstração não exige login e escuta apenas na interface local. A instalação autenticada admite [sessões com TOTP e OpenID Connect](identity.md). O servidor vincula cada identidade a um perfil e a uma empresa. A camada de dados abre um arquivo por empresa e verifica o perfil e os metadados de cada banco. Todos os perfis visualizam o resumo comum da Central, incluindo cliente, cidade e produto. Documentos adicionais e tarefas seguem a área, com fila administrativa reservada. O acesso a dados comuns ainda exige revisão de minimização por empresa e filial para uso com registros reais.
 
-O assistente só encaminha uma sugestão de área. A aplicação usa consultas parametrizadas e verifica o perfil. Não executa SQL gerado nem aceita código do modelo. A única escrita manual pelo assistente é uma tarefa revisada e confirmada. As automações de ocorrência e de conferência são regras determinísticas. As [medições](modelo.md) documentam acertos e erros.
+O modelo sugere uma área de consulta. As [ações do assistente](assistente.md) seguem um catálogo de operações. Após a confirmação, o servidor processa as etapas pelos mesmos serviços usados na interface. A transação reúne o efeito no documento, sua auditoria e o avanço da fila. O servidor rejeita comandos fora do perfil e versões desatualizadas. As [medições](modelo.md) documentam acertos e erros do classificador.
 
 ## Caminho de entrega
 

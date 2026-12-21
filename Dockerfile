@@ -15,7 +15,7 @@ COPY --from=build /srv/node_modules ./node_modules
 COPY --from=build /srv/dist ./dist
 COPY server ./server
 COPY scripts/backup.mjs ./scripts/backup.mjs
-COPY package.json shared.ts ./
+COPY package.json shared.ts scenario.ts ./
 USER ${SUITE_UID}:node
 EXPOSE 3411
 CMD ["node", "server/start.ts"]

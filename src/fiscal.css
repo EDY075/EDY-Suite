@@ -3,7 +3,7 @@
   color: var(--warn);
 }
 .fiscal-log .fiscal-escalated {
-  color: var(--blue);
+  color: var(--info);
 }
 .fiscal-log .fiscal-checked,
 .fiscal-ok {

@@ -1,4 +1,4 @@
-import { selectedOrder } from "./reference";
+import { routeParams, selectedOrder } from "./reference";
 import { useEffect, useRef, useState } from "react";
 import { Upload, X } from "lucide-react";
 import { type Props, err, date, orderNo, money } from "../shared.ts";
@@ -124,7 +124,9 @@ export default function Fiscal({ api, canWrite, tick, notify, demo }: Props) {
     [offset, setOffset] = useState(0);
   const [list, setList] = useState<List>(),
     [failure, setFailure] = useState("");
-  const [open, setOpen] = useState(false),
+  const [open, setOpen] = useState(
+      canWrite && routeParams().get("import") === "xml",
+    ),
     [busy, setBusy] = useState(false),
     [problem, setProblem] = useState("");
   const [file, setFile] = useState<File>(),

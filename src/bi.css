@@ -48,7 +48,7 @@
 .bi-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
-  gap: 1.12rem;
+  gap: var(--space);
 }
 .bi-grid .between,
 .bi-external .between {
@@ -69,7 +69,7 @@
   align-items: center;
   padding: 0.2rem;
   gap: 0.2rem;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--bg);
   flex-wrap: wrap;
   width: fit-content;
@@ -116,7 +116,7 @@
   min-height: 10.75rem;
   max-width: 4rem;
   display: block;
-  color: var(--blue);
+  color: var(--info);
 }
 .bi-bars button[aria-pressed="true"] svg,
 .bi-bars button:hover svg {
@@ -170,7 +170,7 @@
   min-height: 2.15rem;
 }
 .bi-product .bi-meter {
-  color: var(--blue);
+  color: var(--info);
 }
 .bi-stock > small,
 .bi-notes > small {

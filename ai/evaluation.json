@@ -1,11 +1,11 @@
 {
   "n": 90,
-  "correct": 71,
-  "accuracy": 0.7888888888888889,
+  "correct": 81,
+  "accuracy": 0.9,
   "by_area": {
     "sales": {
       "n": 10,
-      "correct": 5
+      "correct": 7
     },
     "wms": {
       "n": 10,
@@ -13,7 +13,7 @@
     },
     "tms": {
       "n": 10,
-      "correct": 10
+      "correct": 8
     },
     "fiscal": {
       "n": 10,
@@ -21,23 +21,23 @@
     },
     "lab": {
       "n": 10,
-      "correct": 8
+      "correct": 9
     },
     "bi": {
       "n": 10,
-      "correct": 7
+      "correct": 10
     },
     "connect": {
       "n": 10,
-      "correct": 6
+      "correct": 9
     },
     "flow": {
       "n": 10,
-      "correct": 8
+      "correct": 10
     },
     "helpdesk": {
       "n": 10,
-      "correct": 9
+      "correct": 10
     }
   },
   "errors": [
@@ -47,29 +47,29 @@
       "prediction": "wms"
     },
     {
-      "text": "Dá para desfazer a venda que acabei de lançar?",
-      "area": "sales",
-      "prediction": "lab"
-    },
-    {
       "text": "Clientes que vieram da planilha",
       "area": "sales",
-      "prediction": "lab"
+      "prediction": "bi"
     },
     {
-      "text": "Me abre os detalhes do PV-00004.",
+      "text": "Como lançar os pedidos do balcão?",
       "area": "sales",
-      "prediction": "lab"
+      "prediction": "wms"
     },
     {
-      "text": "Nova venda de leitores para o Grupo Leste",
-      "area": "sales",
-      "prediction": "lab"
-    },
-    {
-      "text": "Quero pegar os itens do pedido 343.",
+      "text": "A conferência de inventário terminou?",
       "area": "wms",
-      "prediction": "sales"
+      "prediction": "fiscal"
+    },
+    {
+      "text": "Preciso programar o despacho da tarde.",
+      "area": "tms",
+      "prediction": "lab"
+    },
+    {
+      "text": "Consigo monitorar o transporte em tempo real?",
+      "area": "tms",
+      "prediction": "bi"
     },
     {
       "text": "Consulta os itens faturados na nota 375.",
@@ -82,59 +82,10 @@
       "prediction": "connect"
     },
     {
-      "text": "Como faço para mapear outro SKU?",
-      "area": "lab",
-      "prediction": "wms"
-    },
-    {
-      "text": "Melhores clientes em volume de vendas",
-      "area": "bi",
-      "prediction": "sales"
-    },
-    {
-      "text": "Preciso de uma visão consolidada do negócio.",
-      "area": "bi",
-      "prediction": "sales"
-    },
-    {
-      "text": "Faturamento bruto dos pedidos do dia",
-      "area": "bi",
-      "prediction": "sales"
-    },
-    {
-      "text": "Qual endpoint recebeu o último pedido?",
-      "area": "connect",
-      "prediction": "sales"
-    },
-    {
-      "text": "Status do job de vendas de hoje",
-      "area": "connect",
-      "prediction": "sales"
-    },
-    {
-      "text": "Histórico da comunicação entre o CRM e o ERP",
-      "area": "connect",
-      "prediction": "sales"
-    },
-    {
       "text": "O evento de criação de pedido foi enviado?",
       "area": "connect",
-      "prediction": "lab"
-    },
-    {
-      "text": "Quem rejeitou minha compra de materiais?",
-      "area": "flow",
-      "prediction": "wms"
-    },
-    {
-      "text": "O financeiro já aprovou a despesa?",
-      "area": "flow",
-      "prediction": "wms"
-    },
-    {
-      "text": "Quais tickets vão vencer hoje?",
-      "area": "helpdesk",
-      "prediction": "lab"
+      "prediction": "tms"
     }
-  ]
+  ],
+  "cross_entropy": 0.483072
 }

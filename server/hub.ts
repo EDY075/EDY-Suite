@@ -91,7 +91,13 @@ export function overview(
     a.role === "admin"
       ? db.prepare("SELECT * FROM audit ORDER BY id DESC LIMIT 8").all()
       : [];
-  return { tasks, stats, list, order, ...details, records };
+  const scenario =
+    a.role === "admin" && order
+      ? db
+          .prepare("SELECT id,next FROM scenario_runs WHERE orderId=?")
+          .get(order.id)
+      : undefined;
+  return { tasks, stats, list, order, ...details, records, scenario };
 }
 export function write(
   db: DatabaseSync,
@@ -226,6 +232,99 @@ export async function ask(
     .strictObject({ text: z.string().trim().min(2).max(240) })
     .parse(body);
   const phrase = text.toLocaleLowerCase("pt-BR");
+  if (
+    /\b(?:percurso|ecossistema|receb[ií]vel|recebimento do pv|baixa do pv|hd[- #]?\d+)\b/.test(
+      phrase,
+    )
+  ) {
+    if (a.role !== "admin")
+      throw new Problem(403, "Consulta exclusiva da administração.");
+    const overview = /ecossistema/.test(phrase);
+    const facts: string[] = [];
+    const ref = phrase.match(/\b(?:pv|pedido)\s*[- #]?\s*(\d{1,9})\b/)?.[1];
+    const hd = phrase.match(/\bhd[- #]?(\d{1,9})\b/)?.[1];
+    const ticket = hd ? "HD-" + hd.padStart(5, "0") : null;
+    const customer = phrase.match(/\bcliente\s+(.+?)\s*[?.!]*$/)?.[1]?.trim();
+    const key = phrase.match(/\bpercurso\s*#?(\d{1,9})\b/)?.[1];
+    let runId: number | undefined;
+    if (overview && !key && !ref && !ticket && !customer) {
+      facts.push(
+        "O CRM registra a proposta. O Enterprise cria o pedido e acompanha o pagamento.",
+        "O Connect leva o pedido ao Protheus Lab. O Flow registra a aprovação.",
+        "O Warehouse reserva e separa. O Fiscal confere a nota. A Logística acompanha a entrega.",
+        "O Help Desk atende o cliente e o Intelligence reúne os indicadores.",
+      );
+    } else {
+      const profile = db
+        .prepare("SELECT value FROM settings WHERE key='profile'")
+        .get()?.value;
+      if (profile !== "demo" && profile !== "sandbox")
+        throw new Problem(403, "O percurso só está disponível em simulação.");
+      const latest =
+        /^(?:como est[aá] o |consultar |ver |qual [eé] o )?(?:[uú]ltimo )?(?:percurso|receb[ií]vel)(?: (?:atual|mais recente))?[?.!]*$/.test(
+          phrase,
+        );
+      if (!latest && !key && !ref && !ticket && !customer)
+        throw new Problem(
+          400,
+          "Informe o número do percurso, do pedido ou do chamado.",
+        );
+      const r = db
+        .prepare(
+          "SELECT r.*,c.orderId AS bill, c.receivedAt, e.title, e.detail, e.failed FROM scenario_runs r LEFT JOIN scenario_receivables c ON c.orderId=r.orderId JOIN scenario_events e ON e.runId=r.id AND e.version=r.version WHERE (? IS NULL OR r.id=?) AND (? IS NULL OR r.orderId=?) AND (? IS NULL OR r.ticket=?) AND (? IS NULL OR r.customer=? COLLATE NOCASE) ORDER BY r.id DESC LIMIT 1",
+        )
+        .get(
+          key ?? null,
+          key ?? null,
+          ref ?? null,
+          ref ?? null,
+          ticket,
+          ticket,
+          customer ?? null,
+          customer ?? null,
+        );
+      if (r) {
+        runId = Number(r.id);
+        facts.push(
+          (r.orderId ? orderNo(Number(r.orderId)) : "Proposta") +
+            " · " +
+            r.customer +
+            " · " +
+            money(Number(r.totalCents)),
+          (r.failed ? "Atenção · " : "") + r.title + " · " + r.detail,
+          r.receivedAt
+            ? "Pagamento recebido · " + money(Number(r.totalCents))
+            : r.bill
+              ? "Pagamento em aberto"
+              : r.orderId
+                ? "Aguardando autorização da nota"
+                : "Aguardando criação do pedido",
+        );
+        if (r.ticket)
+          facts.push(
+            "Chamado " +
+              r.ticket +
+              (r.next === "cash" || !r.next
+                ? " encerrado"
+                : " em acompanhamento"),
+          );
+      } else if (latest)
+        facts.push(
+          "Abra Ecossistema e inicie uma venda para acompanhar o percurso.",
+        );
+    }
+    return {
+      area: "scenario",
+      source: "EDY Suite",
+      pv: 0,
+      runId,
+      facts,
+      mode: "Busca local",
+      draft: runId
+        ? "Revisar o percurso " + runId
+        : "Conferir a operação integrada",
+    };
+  }
   const tracking =
     phrase.match(/\b(?:exp|rte)-\d+\b/)?.[0] ||
     phrase.match(/rastreio\s+(?:do\s+)?([a-z0-9_.-]*\d[a-z0-9_.-]*)\b/)?.[1] ||

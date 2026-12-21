@@ -1,4 +1,6 @@
-# Demonstração do EDY Suite
+# Demonstração anterior da EDY Suite · 0.2.0
+
+Registro privado da versão anterior. Veja o [percurso atualizado](cenario.md) para experimentar o ecossistema atual.
 
 Um cliente quer saber se os quatro coletores já saíram. A demonstração acompanha o pedido PV-00001 até a consulta do despacho. As telas são gravações do ambiente de demonstração, com dados fictícios.
 

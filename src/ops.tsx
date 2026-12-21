@@ -50,8 +50,19 @@ type View = {
   more: boolean;
   outbox: Pending[];
   events: Event[];
+  journeys: {
+    id: number;
+    orderId: number | null;
+    ref: string;
+    next: string | null;
+    title: string;
+    failed: number;
+    at: number;
+  }[];
 };
 const verbs: Record<string, string> = {
+  start: "Início do percurso",
+  advance: "Etapa do percurso",
   create: "Cadastro",
   cancel: "Cancelamento",
   send: "Solicitação de envio",
@@ -70,7 +81,13 @@ const verbs: Record<string, string> = {
   finish: "Tarefa concluída",
   return: "Devolução",
 };
-export default function Monitor({ api, notify, tick, demo }: Props) {
+export default function Monitor({
+  api,
+  notify,
+  tick,
+  demo,
+  simulation,
+}: Props) {
   const [view, show] = useState<View>(),
     [error, fail] = useState(""),
     [tab, select] = useState("Atividade"),
@@ -148,8 +165,10 @@ export default function Monitor({ api, notify, tick, demo }: Props) {
         <div>
           <h1>Monitoramento</h1>
           <p>
-            {demo ? "Demonstração" : "Empresa " + (view?.tenant || "…")} ·{" "}
-            {view ? "Atualizado em " + date(view.at) : "Atualizando"}
+            {simulation
+              ? "Simulação de funcionamento"
+              : "Empresa " + (view?.tenant || "…")}{" "}
+            · {view ? "Atualizado em " + date(view.at) : "Atualizando"}
           </p>
         </div>
         <button className="btn" onClick={() => refresh((n) => n + 1)}>
@@ -204,17 +223,20 @@ export default function Monitor({ api, notify, tick, demo }: Props) {
           </div>
           <section className="panel ops-panel">
             <div className="filters">
-              {["Atividade", "Fila de envio", "Eventos de acesso"].map(
-                (name) => (
-                  <button
-                    key={name}
-                    aria-pressed={tab === name}
-                    onClick={() => select(name)}
-                  >
-                    {name}
-                  </button>
-                ),
-              )}
+              {[
+                "Atividade",
+                "Fila de envio",
+                ...(simulation ? ["Percursos"] : []),
+                "Eventos de acesso",
+              ].map((name) => (
+                <button
+                  key={name}
+                  aria-pressed={tab === name}
+                  onClick={() => select(name)}
+                >
+                  {name}
+                </button>
+              ))}
             </div>
             {tab === "Atividade" ? (
               <>
@@ -280,6 +302,45 @@ export default function Monitor({ api, notify, tick, demo }: Props) {
                     Próxima
                   </button>
                 </div>
+              </>
+            ) : tab === "Percursos" ? (
+              <>
+                <p className="pad">
+                  Até 30 percursos, com as recusas pendentes primeiro. Selecione
+                  um pedido para continuar do ponto em que parou.
+                </p>
+                {view.journeys.length ? (
+                  view.journeys.map((r) => (
+                    <div key={r.id} className="ops-line">
+                      <span>
+                        <b>
+                          {r.orderId ? orderNo(r.orderId) : "Proposta " + r.id}
+                        </b>
+                        <small>
+                          {r.title} · {r.ref}
+                        </small>
+                      </span>
+                      <span>
+                        {r.failed
+                          ? "Requer correção"
+                          : r.next
+                            ? "Em andamento"
+                            : "Concluído"}
+                        <small>{date(r.at)}</small>
+                      </span>
+                      <button
+                        className="btn"
+                        onClick={() => {
+                          location.hash = "scenario?run=" + r.id;
+                        }}
+                      >
+                        {r.next ? "Continuar" : "Ver resultado"}
+                      </button>
+                    </div>
+                  ))
+                ) : (
+                  <p className="empty">Nenhum percurso iniciado.</p>
+                )}
               </>
             ) : tab === "Fila de envio" ? (
               <>

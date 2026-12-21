@@ -17,6 +17,7 @@
   color: var(--muted);
   padding: 10px 7px;
   border-bottom: 2px solid transparent;
+  border-radius: 0;
 }
 .lg-tab[aria-pressed="true"],
 .lg-tab:hover {
@@ -48,7 +49,7 @@
   grid-template-columns: 1.35fr 1.25fr 0.9fr 1fr 1.15fr;
   align-items: center;
   gap: 16px;
-  padding: 17px 21px;
+  padding: 1rem var(--gutter);
   border-top: 1px solid var(--line);
   font-size: 14px;
   line-height: 1.45;
@@ -58,7 +59,7 @@
   grid-template-columns: 1.3fr 1fr 1fr 1fr 1.3fr;
 }
 .lg-row:hover {
-  background: var(--soft);
+  background: var(--hover);
 }
 .lg-row > div,
 .lg-modal,
@@ -97,7 +98,7 @@
 }
 .lg-stage.reserved,
 .lg-stage.shipped {
-  color: var(--blue);
+  color: var(--info);
 }
 .lg-foot {
   display: flex;
@@ -117,14 +118,14 @@
   background: var(--panel);
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: var(--radius);
   padding: 0;
   width: min(450px, 94vw);
   max-height: 90dvh;
   margin: auto;
 }
 .lg-modal::backdrop {
-  background: #06182480;
+  background: var(--veil);
 }
 .lg-modal header,
 .lg-modal .inner {
