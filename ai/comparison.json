@@ -1,0 +1,449 @@
+{
+  "previous": {
+    "validation-result": {
+      "n": 90,
+      "correct": 83,
+      "cross_entropy": 0.283885,
+      "by_area": {
+        "sales": {
+          "n": 10,
+          "correct": 8
+        },
+        "wms": {
+          "n": 10,
+          "correct": 8
+        },
+        "tms": {
+          "n": 10,
+          "correct": 8
+        },
+        "fiscal": {
+          "n": 10,
+          "correct": 10
+        },
+        "lab": {
+          "n": 10,
+          "correct": 10
+        },
+        "bi": {
+          "n": 10,
+          "correct": 10
+        },
+        "connect": {
+          "n": 10,
+          "correct": 10
+        },
+        "flow": {
+          "n": 10,
+          "correct": 9
+        },
+        "helpdesk": {
+          "n": 10,
+          "correct": 10
+        }
+      }
+    },
+    "evaluation": {
+      "n": 90,
+      "correct": 81,
+      "cross_entropy": 0.483072,
+      "by_area": {
+        "sales": {
+          "n": 10,
+          "correct": 7
+        },
+        "wms": {
+          "n": 10,
+          "correct": 9
+        },
+        "tms": {
+          "n": 10,
+          "correct": 8
+        },
+        "fiscal": {
+          "n": 10,
+          "correct": 9
+        },
+        "lab": {
+          "n": 10,
+          "correct": 9
+        },
+        "bi": {
+          "n": 10,
+          "correct": 10
+        },
+        "connect": {
+          "n": 10,
+          "correct": 9
+        },
+        "flow": {
+          "n": 10,
+          "correct": 10
+        },
+        "helpdesk": {
+          "n": 10,
+          "correct": 10
+        }
+      }
+    },
+    "field-result": {
+      "n": 45,
+      "correct": 42,
+      "cross_entropy": 0.244115,
+      "by_area": {
+        "sales": {
+          "n": 5,
+          "correct": 4
+        },
+        "wms": {
+          "n": 5,
+          "correct": 5
+        },
+        "tms": {
+          "n": 5,
+          "correct": 4
+        },
+        "fiscal": {
+          "n": 5,
+          "correct": 4
+        },
+        "lab": {
+          "n": 5,
+          "correct": 5
+        },
+        "bi": {
+          "n": 5,
+          "correct": 5
+        },
+        "connect": {
+          "n": 5,
+          "correct": 5
+        },
+        "flow": {
+          "n": 5,
+          "correct": 5
+        },
+        "helpdesk": {
+          "n": 5,
+          "correct": 5
+        }
+      }
+    },
+    "pilot-result": {
+      "n": 90,
+      "correct": 79,
+      "cross_entropy": 0.98901,
+      "by_area": {
+        "sales": {
+          "n": 10,
+          "correct": 8
+        },
+        "wms": {
+          "n": 10,
+          "correct": 10
+        },
+        "tms": {
+          "n": 10,
+          "correct": 7
+        },
+        "fiscal": {
+          "n": 10,
+          "correct": 10
+        },
+        "lab": {
+          "n": 10,
+          "correct": 8
+        },
+        "bi": {
+          "n": 10,
+          "correct": 9
+        },
+        "connect": {
+          "n": 10,
+          "correct": 7
+        },
+        "flow": {
+          "n": 10,
+          "correct": 10
+        },
+        "helpdesk": {
+          "n": 10,
+          "correct": 10
+        }
+      }
+    },
+    "release-result": {
+      "n": 54,
+      "correct": 47,
+      "cross_entropy": 0.818734,
+      "by_area": {
+        "sales": {
+          "n": 6,
+          "correct": 3
+        },
+        "wms": {
+          "n": 6,
+          "correct": 5
+        },
+        "tms": {
+          "n": 6,
+          "correct": 4
+        },
+        "fiscal": {
+          "n": 6,
+          "correct": 6
+        },
+        "lab": {
+          "n": 6,
+          "correct": 6
+        },
+        "bi": {
+          "n": 6,
+          "correct": 6
+        },
+        "connect": {
+          "n": 6,
+          "correct": 6
+        },
+        "flow": {
+          "n": 6,
+          "correct": 5
+        },
+        "helpdesk": {
+          "n": 6,
+          "correct": 6
+        }
+      }
+    }
+  },
+  "candidate": {
+    "validation-result": {
+      "n": 90,
+      "correct": 86,
+      "cross_entropy": 0.224931,
+      "by_area": {
+        "sales": {
+          "n": 10,
+          "correct": 9
+        },
+        "wms": {
+          "n": 10,
+          "correct": 9
+        },
+        "tms": {
+          "n": 10,
+          "correct": 10
+        },
+        "fiscal": {
+          "n": 10,
+          "correct": 10
+        },
+        "lab": {
+          "n": 10,
+          "correct": 10
+        },
+        "bi": {
+          "n": 10,
+          "correct": 9
+        },
+        "connect": {
+          "n": 10,
+          "correct": 9
+        },
+        "flow": {
+          "n": 10,
+          "correct": 10
+        },
+        "helpdesk": {
+          "n": 10,
+          "correct": 10
+        }
+      }
+    },
+    "evaluation": {
+      "n": 90,
+      "correct": 81,
+      "cross_entropy": 0.39561,
+      "by_area": {
+        "sales": {
+          "n": 10,
+          "correct": 4
+        },
+        "wms": {
+          "n": 10,
+          "correct": 10
+        },
+        "tms": {
+          "n": 10,
+          "correct": 9
+        },
+        "fiscal": {
+          "n": 10,
+          "correct": 9
+        },
+        "lab": {
+          "n": 10,
+          "correct": 9
+        },
+        "bi": {
+          "n": 10,
+          "correct": 10
+        },
+        "connect": {
+          "n": 10,
+          "correct": 10
+        },
+        "flow": {
+          "n": 10,
+          "correct": 10
+        },
+        "helpdesk": {
+          "n": 10,
+          "correct": 10
+        }
+      }
+    },
+    "field-result": {
+      "n": 45,
+      "correct": 40,
+      "cross_entropy": 0.301981,
+      "by_area": {
+        "sales": {
+          "n": 5,
+          "correct": 3
+        },
+        "wms": {
+          "n": 5,
+          "correct": 5
+        },
+        "tms": {
+          "n": 5,
+          "correct": 4
+        },
+        "fiscal": {
+          "n": 5,
+          "correct": 5
+        },
+        "lab": {
+          "n": 5,
+          "correct": 4
+        },
+        "bi": {
+          "n": 5,
+          "correct": 5
+        },
+        "connect": {
+          "n": 5,
+          "correct": 4
+        },
+        "flow": {
+          "n": 5,
+          "correct": 5
+        },
+        "helpdesk": {
+          "n": 5,
+          "correct": 5
+        }
+      }
+    },
+    "pilot-result": {
+      "n": 90,
+      "correct": 78,
+      "cross_entropy": 0.578795,
+      "by_area": {
+        "sales": {
+          "n": 10,
+          "correct": 8
+        },
+        "wms": {
+          "n": 10,
+          "correct": 8
+        },
+        "tms": {
+          "n": 10,
+          "correct": 7
+        },
+        "fiscal": {
+          "n": 10,
+          "correct": 10
+        },
+        "lab": {
+          "n": 10,
+          "correct": 10
+        },
+        "bi": {
+          "n": 10,
+          "correct": 9
+        },
+        "connect": {
+          "n": 10,
+          "correct": 7
+        },
+        "flow": {
+          "n": 10,
+          "correct": 10
+        },
+        "helpdesk": {
+          "n": 10,
+          "correct": 9
+        }
+      }
+    }
+  },
+  "smoothing_experiment": {
+    "learning_rate": 0.00022,
+    "label_smoothing": 0.025,
+    "validation-result": {
+      "n": 90,
+      "correct": 82,
+      "cross_entropy": 0.2666,
+      "by_area": {
+        "sales": {
+          "n": 10,
+          "correct": 10
+        },
+        "wms": {
+          "n": 10,
+          "correct": 7
+        },
+        "tms": {
+          "n": 10,
+          "correct": 8
+        },
+        "fiscal": {
+          "n": 10,
+          "correct": 10
+        },
+        "lab": {
+          "n": 10,
+          "correct": 9
+        },
+        "bi": {
+          "n": 10,
+          "correct": 10
+        },
+        "connect": {
+          "n": 10,
+          "correct": 10
+        },
+        "flow": {
+          "n": 10,
+          "correct": 9
+        },
+        "helpdesk": {
+          "n": 10,
+          "correct": 9
+        }
+      }
+    }
+  },
+  "composition": {
+    "previous_sha256": "07bda8eba1f809afc3b73f47a20bb22f917cf50a33d00a9567f13e8625cfcc96",
+    "candidate_sha256": "cd98b40785a3994913c982ae778c92160dd9d083967f72359d03ee8b6aced426",
+    "combined_sha256": "dd62c056ac8bd16701584d74fc4061a2683239d1d8cfe9e3971d49788b807e24",
+    "weight_per_input": 0.5,
+    "rank": 16,
+    "alpha": 16,
+    "parameters": 1089408
+  }
+}

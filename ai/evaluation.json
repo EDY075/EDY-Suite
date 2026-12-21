@@ -1,7 +1,7 @@
 {
   "n": 90,
-  "correct": 81,
-  "accuracy": 0.9,
+  "correct": 84,
+  "accuracy": 0.9333333333333333,
   "by_area": {
     "sales": {
       "n": 10,
@@ -9,19 +9,19 @@
     },
     "wms": {
       "n": 10,
-      "correct": 9
+      "correct": 10
     },
     "tms": {
       "n": 10,
-      "correct": 8
+      "correct": 9
     },
     "fiscal": {
       "n": 10,
-      "correct": 9
+      "correct": 10
     },
     "lab": {
       "n": 10,
-      "correct": 9
+      "correct": 8
     },
     "bi": {
       "n": 10,
@@ -29,7 +29,7 @@
     },
     "connect": {
       "n": 10,
-      "correct": 9
+      "correct": 10
     },
     "flow": {
       "n": 10,
@@ -49,7 +49,7 @@
     {
       "text": "Clientes que vieram da planilha",
       "area": "sales",
-      "prediction": "bi"
+      "prediction": "lab"
     },
     {
       "text": "Como lançar os pedidos do balcão?",
@@ -57,24 +57,9 @@
       "prediction": "wms"
     },
     {
-      "text": "A conferência de inventário terminou?",
-      "area": "wms",
-      "prediction": "fiscal"
-    },
-    {
-      "text": "Preciso programar o despacho da tarde.",
-      "area": "tms",
-      "prediction": "lab"
-    },
-    {
       "text": "Consigo monitorar o transporte em tempo real?",
       "area": "tms",
-      "prediction": "bi"
-    },
-    {
-      "text": "Consulta os itens faturados na nota 375.",
-      "area": "fiscal",
-      "prediction": "bi"
+      "prediction": "connect"
     },
     {
       "text": "O teste de integração Protheus está pronto?",
@@ -82,10 +67,10 @@
       "prediction": "connect"
     },
     {
-      "text": "O evento de criação de pedido foi enviado?",
-      "area": "connect",
-      "prediction": "tms"
+      "text": "Esse mapeamento vale para qual empresa?",
+      "area": "lab",
+      "prediction": "flow"
     }
   ],
-  "cross_entropy": 0.483072
+  "cross_entropy": 0.311748
 }

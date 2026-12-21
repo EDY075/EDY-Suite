@@ -24,6 +24,9 @@ jobs:
       - run: npm run verify
         env:
           CI: "true"
+      - run: npm run showcase && npm run test:showcase
+        env:
+          CI: "true"
       - run: docker compose config --quiet
       - run: npm run stack:up
       - run: npm run backup

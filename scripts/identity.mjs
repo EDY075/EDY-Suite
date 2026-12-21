@@ -7,6 +7,7 @@ const [id, file, role = "viewer", tenant] = process.argv.slice(2);
 const acceptable = (v) => typeof v === "string" && /^[a-z0-9_-]{1,40}$/.test(v);
 if (
   !acceptable(id) ||
+  tenant === "default" ||
   !/^[a-z0-9_-]{1,48}\.json$/.test(file ?? "") ||
   !["viewer", "sales", "lab", "fiscal", "tms", "wms", "admin"].includes(role) ||
   (tenant !== undefined && !/^[a-z][a-z0-9-]{0,39}$/.test(tenant)) ||

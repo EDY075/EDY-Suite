@@ -1,14 +1,26 @@
 # EDY Suite
 
-**Da proposta ao recebimento** · Simulação de funcionamento · Versão 0.3.0
+**Da proposta ao recebimento** · Simulação de funcionamento · Versão 0.4.0
+
+[**Abrir a demonstração**](https://edy-suite.pages.dev/) · [Guia do assistente](docs/assistente.md) · [Temas](docs/temas.md) · [Revisão de segurança](docs/revisao-seguranca.md)
 
 Uma distribuidora aceitou a proposta de quatro coletores por R$ 1.500,00. Quanto ainda está disponível no estoque? Quem resolve uma diferença na nota? Quando o valor entra no caixa?
 
 A EDY Suite acompanha a mesma venda nas áreas comercial, fiscal, logística e financeira. O mapa explica o papel de cada produto. O histórico do pedido mostra o que mudou em cada etapa e permite abrir o registro correspondente.
 
-![Mapa do ecossistema no tema Argila](docs/images/map-light.png)
+![Mapa do ecossistema no tema Grafite](docs/images/map.png)
 
 [Experimentar a venda](docs/cenario.md) · [Comandos do assistente](docs/assistente.md) · [Arquitetura e próximos marcos](docs/arquitetura.md) · [API](docs/contracts.md) · [Operação e backup](docs/infra.md) · [Modelo e métricas](docs/modelo.md) · [Testes e desempenho](docs/validacao-api.md) · [Interface](docs/verificacao.md) · [Vídeo da versão anterior](docs/video.md)
+
+## Teste no navegador
+
+Na [versão pública](https://edy-suite.pages.dev/#scenario), selecione **Recusa da nota fiscal**. O estoque reservou quatro coletores. Descubra por que a carga não pode sair e acompanhe a correção até o caixa. Abra a lupa e peça **Executar venda completa em segundo plano** para acompanhar outra venda enquanto navega. Acesse **Execuções** para revisar o resultado.
+
+Os dez painéis usam uma base SQLite de exemplo dentro da aba. Use somente dados de demonstração. A execução web depende da aba e usa o catálogo local de comandos. No servidor Node, a fila persiste sem o navegador e o classificador Qwen é opcional. O mapa representa o papel dos produtos na operação. A simulação de uma venda não altera as instalações independentes de [Enterprise](https://github.com/EDY075/EDY-Enterprise), [CRM](https://github.com/EDY075/EDY-CRM) ou [Help Desk](https://github.com/EDY075/EDY-HelpDesk).
+
+| Névoa                               | Ardósia                               |
+| ----------------------------------- | ------------------------------------- |
+| ![Névoa](docs/images/map-light.png) | ![Ardósia](docs/images/map-slate.png) |
 
 ## Rodar localmente
 
@@ -26,7 +38,7 @@ Abra o [Ecossistema](http://127.0.0.1:3410/#scenario). A primeira inicializaçã
 
 Escolha **Recusa da nota fiscal** e clique em **Iniciar venda**. Siga uma etapa por vez ou ative **Executar automático**. A nota tem cinco unidades e o pedido tem quatro. A equipe precisa corrigir a quantidade antes de liberar a carga. O recibo preserva a primeira tentativa.
 
-![Conferência do pedido no tema Carvão](docs/images/refusal.png)
+![Conferência do pedido no tema Grafite](docs/images/refusal.png)
 
 Ao final, abra **Conferir indicadores**. O Intelligence diferencia o valor do pedido, a conta a receber e o dinheiro recebido. A [Central](http://127.0.0.1:3410/#hub) permite voltar ao percurso pela referência da venda. O mapa e a simulação usam recibos locais, sem comunicação com a TOTVS.
 
@@ -96,12 +108,14 @@ Na demonstração, pergunte “O que está em rota para Fortaleza?”. O assiste
 
 ![Pergunta roteada pelo adaptador local para Logística](docs/images/llm.png)
 
-Há duas formas de localizar a área. Referências explícitas seguem regras e o classificador local pode encaminhar perguntas em linguagem natural. A API controla as permissões, os filtros e a execução das ações confirmadas. A base Qwen2.5 de 0,5 bilhão de parâmetros recebeu um ajuste LoRA para nove áreas. O modelo sozinho classificou corretamente 81 de 90 perguntas sintéticas reservadas. Consulte [dados, reprodução e limitações](docs/modelo.md). Sem pesos, a aplicação continua com busca por regras.
+Há duas formas de localizar a área. Referências explícitas seguem regras e o classificador local pode encaminhar perguntas em linguagem natural. A API controla as permissões, os filtros e a execução das ações confirmadas. A base Qwen2.5 de 0,5 bilhão de parâmetros recebeu um ajuste LoRA para nove áreas. O modelo sozinho classificou corretamente 84 de 90 perguntas no teste histórico. No conjunto novo, acertou 46 de 54, uma a menos que o adaptador anterior. Consulte [dados, reprodução e limitações](docs/modelo.md). Sem pesos, a aplicação continua com busca por regras.
 
 ## Verificar a entrega
 
 | Comando                    | Finalidade                                                                                                     |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `npm run showcase`         | Gerar em site/ apenas os arquivos da simulação para hospedagem estática                                        |
+| `npm run test:showcase`    | Conferir os dez painéis, a separação entre abas e o registro de pagamento no pacote compilado                  |
 | `npm run journey`          | Executar pelo terminal uma venda completa até a entrega em base temporária, com conferência da nota e rastreio |
 | `npm run verify`           | TypeScript, build, testes do domínio e Playwright com Chrome local. A CI usa Chromium                          |
 | `npm run access`           | Entrar e sair pelo navegador com os sete perfis em uma base descartável                                        |

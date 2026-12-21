@@ -1,6 +1,6 @@
 {
   "name": "edy-suite",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -25,7 +25,9 @@
     "access": "node tests/access.mjs",
     "vault": "node scripts/vault.mjs",
     "recovery": "node scripts/recovery.mjs",
-    "identity": "node scripts/identity.mjs"
+    "identity": "node scripts/identity.mjs",
+    "showcase": "tsc --noEmit && vite build --mode showcase && node scripts/showcase.mjs",
+    "test:showcase": "node tests/showcase.mjs"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",
@@ -41,6 +43,7 @@
     "otplib": "^13.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sql.js": "1.17.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -48,6 +51,7 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "^1.16.1",
     "@vitejs/plugin-react": "^5.2.0",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",

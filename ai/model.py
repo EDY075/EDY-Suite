@@ -33,6 +33,8 @@ PROBES = [
     ("Quais encomendas já chegaram?", "tms"),
 ]
 SEED = 741
+PEAK_LR = 0.00035
+REFERENCE = False
 EPOCHS = 5
 BATCH = 16
 MAX_LEN = 64
@@ -62,6 +64,8 @@ def training_data():
     prompts = load_dataset("prompts")
     variants = load_dataset("variations")
     operations = load_dataset("operations")
+    if not REFERENCE:
+        operations += load_dataset("contexts")
     return prompts + variants + operations + [
         (("Abrir " if i % 2 else "Onde fica ") + text, label)
         for i, (text, label) in enumerate(variants) if not text.endswith(("?", "."))
@@ -85,7 +89,7 @@ def verify_split():
         if classes.setdefault(phrase, label) != label:
             raise ValueError("Rótulos conflitantes no treino.")
     seen = set(classes)
-    for dataset in ("validation", "holdout", "field-check"):
+    for dataset in ("validation", "holdout", "field-check", "pilot-check", "release-check"):
         items = load_dataset(dataset)
         keys = {key(s) for s, _ in items}
         if len(keys) != len(items) or keys & seen:
@@ -150,7 +154,7 @@ def train(model, tokenizer):
     params = [p for p in model.parameters() if p.requires_grad]
     log(f"{sum(p.numel() for p in params)} parâmetros treináveis em {DEVICE}")
     model.train()
-    optim = torch.optim.AdamW(params, lr=0.00035, weight_decay=0.01)
+    optim = torch.optim.AdamW(params, lr=PEAK_LR, weight_decay=0.01)
     rng = random.Random(SEED)
     total_steps = EPOCHS * math.ceil(len(data) / BATCH)
     step = 0
@@ -165,10 +169,12 @@ def train(model, tokenizer):
         for start in range(0, len(data), BATCH):
             step += 1
             texts, targets = zip(*data[start:start+BATCH])
-            optim.param_groups[0]["lr"] = 0.00035 * min(step / 10, 1.0, (total_steps-step+1)/45)
+            optim.param_groups[0]["lr"] = PEAK_LR * min(step / 10, 1.0, (total_steps-step+1)/45)
             optim.zero_grad(set_to_none=True)
             scores = logits(model, tokenizer, list(texts))
-            loss = torch.nn.functional.cross_entropy(scores, torch.tensor(targets, device=DEVICE))
+            loss = torch.nn.functional.cross_entropy(
+                scores, torch.tensor(targets, device=DEVICE)
+            )
             loss.backward()
             torch.nn.utils.clip_grad_norm_(params, 1.0, error_if_nonfinite=True)
             optim.step()
@@ -178,9 +184,14 @@ def train(model, tokenizer):
         history.append(round(sum(losses) / len(data), 5))
         log(f"Época {epoch+1} | perda média {history[-1]}")
         report = measure(model, tokenizer, "validation")
-        score = (report["correct"], -report["cross_entropy"])
+        logistics = report["by_area"]["tms"]["correct"]
+        worst = min(r["correct"] for r in report["by_area"].values())
+        score = (report["correct"], logistics, worst, -report["cross_entropy"])
+        if REFERENCE:
+            score = (report["correct"], -report["cross_entropy"])
         accepted, required = readiness(model, tokenizer)
-        validations.append({"correct": score[0], "cross_entropy": -score[1],
+        validations.append({"correct": report["correct"], "cross_entropy": report["cross_entropy"],
+                            "logistics": logistics, "worst_area": worst,
                             "checks_passed": accepted, "checks_required": required})
         log(f"Verificações operacionais {accepted}/{required}")
         if accepted == required and (best is None or score > best):
@@ -203,10 +214,14 @@ def train(model, tokenizer):
         encoding="utf-8",
     )
     write_json(ADAPTER / "areas.json", {"areas": AREAS, "revision": REVISION})
+    sources = ["prompts", "variations", "operations"]
+    if not REFERENCE:
+        sources.append("contexts")
     write_json(OUTPUT / "training.json", {
-        "seed": SEED, "revision": REVISION, "labels": AREAS,
+        "seed": SEED, "learning_rate": PEAK_LR, "sources": sources,
+        "revision": REVISION, "labels": AREAS,
         "training_rows": len(data), "unique_prompts": sum(
-            len(load_dataset(part)) for part in ("prompts", "variations", "operations")
+            len(load_dataset(part)) for part in sources
         ),
         "validation_by_epoch": validations,
         "selected_epoch": selected_epoch,
@@ -259,6 +274,8 @@ def evaluate(model, tokenizer):
     validate(model, tokenizer)
     write_json(OUTPUT / "evaluation.json", measure(model, tokenizer, "holdout"))
     write_json(OUTPUT / "field-result.json", measure(model, tokenizer, "field-check"))
+    write_json(OUTPUT / "pilot-result.json", measure(model, tokenizer, "pilot-check"))
+    write_json(OUTPUT / "release-result.json", measure(model, tokenizer, "release-check"))
 
 
 @torch.inference_mode()
@@ -281,9 +298,9 @@ def serve(model, tokenizer):
 
 
 if __name__ == "__main__":
-    commands = {"train": train, "validate": validate, "evaluate": evaluate, "serve": serve}
+    commands = {"train": train, "reference": train, "validate": validate, "evaluate": evaluate, "serve": serve}
     if len(sys.argv) not in (2, 3) or sys.argv[1] not in commands:
-        sys.exit("Uso: model.py train | validate | evaluate | serve [experimento]")
+        sys.exit("Uso: model.py train | reference | validate | evaluate | serve [experimento]")
     if len(sys.argv) == 3:
         name = sys.argv[2]
         if not name.isascii() or not name.replace("-", "").isalnum():
@@ -292,4 +309,5 @@ if __name__ == "__main__":
         ADAPTER = OUTPUT / "adapter"
     if sys.argv[1] != "serve":
         verify_split()
-    commands[sys.argv[1]](*load(sys.argv[1] == "train"))
+    REFERENCE = sys.argv[1] == "reference"
+    commands[sys.argv[1]](*load(sys.argv[1] in ("train", "reference")))

@@ -1,5 +1,4 @@
 import type { DatabaseSync } from "node:sqlite";
-import { randomUUID } from "node:crypto";
 import { parse } from "csv-parse/sync";
 import { z } from "zod";
 import { Problem, orderNo, type Actor, type Order } from "../shared.ts";
@@ -47,7 +46,9 @@ export function read(
       .prepare("SELECT name,city FROM sales_clients ORDER BY name LIMIT 2500")
       .all(),
     products: db
-      .prepare("SELECT * FROM products ORDER BY name LIMIT 500")
+      .prepare(
+        "SELECT id,sku,name,cents,stock,reserved FROM products ORDER BY name LIMIT 500",
+      )
       .all(),
   };
 }
@@ -143,7 +144,7 @@ export function write(
   if (route === "send") {
     db.prepare("INSERT OR IGNORE INTO sales_outbox VALUES(?,?,?,NULL,?)").run(
       id,
-      randomUUID(),
+      crypto.randomUUID(),
       JSON.stringify({
         pedido: orderNo(id),
         cliente: o.customer,

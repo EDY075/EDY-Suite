@@ -15,3 +15,8 @@ ai/adapter/
 __pycache__/
 *.safetensors
 *.pyc
+
+.wrangler/
+.dev.vars*
+*.sqlite*
+site/

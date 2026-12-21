@@ -3,29 +3,12 @@ import { existsSync, readdirSync } from "node:fs";
 import { extname, basename, dirname } from "node:path";
 import { z } from "zod";
 import { base, seedBase } from "./base.ts";
-import * as sales from "./sales.ts";
-import * as lab from "./lab.ts";
-import * as wms from "./wms.ts";
-import * as tms from "./tms.ts";
-import * as fiscal from "./fiscal.ts";
-import * as bi from "./bi.ts";
+import { atomic, modules } from "./domain.ts";
 import * as hub from "./hub.ts";
-import * as batches from "./batches.ts";
-import * as scenario from "./scenario.ts";
 import * as ops from "./ops.ts";
+import * as batches from "./batches.ts";
 import { Problem, type Actor } from "../shared.ts";
-export const modules = { sales, lab, wms, tms, fiscal, bi, batches, scenario };
-export function atomic<T>(db: DatabaseSync, fn: () => T) {
-  db.exec("BEGIN IMMEDIATE");
-  try {
-    const answer = fn();
-    db.exec("COMMIT");
-    return answer;
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
-  }
-}
+export { atomic, modules };
 function storage(file: string, slug: string, profile: string) {
   const ext = extname(file);
   const name =

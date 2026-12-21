@@ -2,6 +2,8 @@
 
 Abra o assistente pelo botão no topo ou pressione **Ctrl K**. O número ao lado do botão indica quantas ações estão em andamento. Para consultar os resultados, abra **Execuções**. Escolha o registro para voltar à área que o originou.
 
+Na [versão para navegador](https://edy-suite.pages.dev/), mantenha a aba aberta para trabalhar em segundo plano. Na instalação Node, a fila continua mesmo se fechar a aba.
+
 ## Um pedido enquanto você trabalha
 
 1. Na simulação, peça **Executar venda completa com atraso**. Confira cliente, quantidade e valor e selecione **Confirmar e executar**.

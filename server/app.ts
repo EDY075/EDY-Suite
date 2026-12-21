@@ -1,3 +1,4 @@
+import { change } from "./domain.ts";
 import { jobs } from "./jobs.ts";
 import type { Area } from "../shared.ts";
 import Fastify from "fastify";
@@ -35,6 +36,7 @@ export const userSchema = z
         tenant: z
           .string()
           .regex(/^[a-z][a-z0-9-]{0,39}$/)
+          .refine((v) => v !== "default")
           .optional(),
         totp: z
           .string()
@@ -89,34 +91,13 @@ export async function buildApp(o: Options = {}) {
     users,
     demo ? "demo" : o.fixtures ? "sandbox" : "private",
   );
-  function execute(
+  const execute = (
     db: import("node:sqlite").DatabaseSync,
     a: Actor,
     area: Area,
     route: string,
     body: unknown,
-  ) {
-    if (
-      area === "ops" ||
-      a.role === "viewer" ||
-      !allowed(a.role, area) ||
-      (area === "scenario" && !demo && !o.fixtures)
-    )
-      throw new Problem(403, "Ação restrita.");
-    const path = area + "/" + route;
-    if (demo || o.fixtures) protectScenario(db, path, body);
-    const response = (area === "hub" ? hub : modules[area]).write(
-      db,
-      a,
-      route,
-      body,
-    ) as { id?: number };
-    db.prepare(
-      "INSERT INTO audit(actor,area,route,ref,at) VALUES(?,?,?,?,?)",
-    ).run(a.id, area, route, String(response.id || ""), Date.now());
-
-    return response;
-  }
+  ) => change(db, a, area, route, body, demo || !!o.fixtures);
   const demoUser: Actor = { id: "demo", name: "Marina Alves", role: "admin" };
   let assistant: ReturnType<typeof jobs>;
   const model = localRouter(o.model === true);
@@ -323,50 +304,4 @@ export async function buildApp(o: Options = {}) {
   if (existsSync("dist/index.html"))
     await app.register(serve, { root: resolve("dist") });
   return app;
-}
-
-// O percurso aplica as alterações pelos próprios serviços de domínio.
-const managedOrders = new Set([
-  "sales/cancel",
-  "sales/send",
-  "wms/reserve",
-  "wms/pick",
-  "wms/release",
-  "tms/ship",
-  "tms/event",
-  "tms/deliver",
-  "lab/simulate",
-  "lab/map",
-]);
-function protectScenario(
-  db: import("node:sqlite").DatabaseSync,
-  path: string,
-  input: unknown,
-) {
-  if (!input || typeof input !== "object") return;
-  const data = input as { id?: unknown; orderId?: unknown };
-  const id = typeof data.id === "number" ? data.id : null;
-  const order = managedOrders.has(path)
-    ? id
-    : (path === "fiscal/import" || path === "fiscal/review") &&
-        typeof data.orderId === "number"
-      ? data.orderId
-      : null;
-  const note = path === "fiscal/review" ? id : null;
-  const task = path === "hub/finish" ? id : null;
-  if (order === null && note === null && task === null) return;
-  const match = db
-    .prepare(
-      "SELECT id FROM scenario_runs WHERE (orderId=? OR noteId=? OR taskId=?) AND (next IS NOT NULL OR ?='sales/send') LIMIT 1",
-    )
-    .get(order, note, task, path);
-  if (match)
-    throw new Problem(
-      409,
-      path === "sales/send"
-        ? "O envio deste pedido é feito no percurso do Ecossistema."
-        : "Continue pelo percurso " +
-            match.id +
-            " em Ecossistema para manter o pedido sincronizado.",
-    );
 }

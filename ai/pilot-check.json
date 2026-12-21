@@ -1,0 +1,110 @@
+{
+  "sales": [
+    "O que a revenda Santa Luzia pediu desta vez?",
+    "Achei um orçamento de julho, virou venda?",
+    "Passa os dados do PV-80042 pra mim.",
+    "Quanto o Carlos pagou em cada rolo na negociação?",
+    "PV-7199",
+    "Preciso confirmar qual loja é dona dessa compra.",
+    "Quem é nosso contato comercial na fábrica de tecidos?",
+    "O varejista de Sorocaba cancelou a compra que fez com a gente?",
+    "Separei a cotação mas perdi a ficha do comprador.",
+    "Posso ver a relação de produtos que vendi no balcão?"
+  ],
+  "wms": [
+    "onde no estoque está o pacote grande de etiquetas",
+    "Queria conferir a saída física de dois leitores ontem.",
+    "O inventário considera também as peças bloqueadas?",
+    "Quanto sobrou do lote depois do picking de terça?",
+    "Achou mais alguma caixa naquela estante do fundo?",
+    "Qual é a posição do cabo USB no depósito central?",
+    "Já separaram as quinze unidades para o pedido 134?",
+    "Registra o recebimento de cartuchos do fornecedor no galpão.",
+    "Recolha ao estoque as peças que desisti de reservar.",
+    "Em que prateleira guardamos as caixas de papel de ontem?"
+  ],
+  "tms": [
+    "A unidade de Manaus ainda está aguardando o caminhão?",
+    "O condomínio negou a entrada do entregador. Onde aviso?",
+    "Sabe dizer se a encomenda do senhor João vai chegar à tarde?",
+    "Quero saber se o cliente já está com os equipamentos em mãos.",
+    "A empresa de frete retirou as três caixas do galpão de manhã?",
+    "Preciso da assinatura de quem aceitou os produtos na loja ontem.",
+    "A van que leva a compra do Pedro já passou em Jundiaí?",
+    "Os coletores seguiram por qual transportadora?",
+    "Prazo restante para entregar o pedido 8417",
+    "Teve alguma intercorrência na estrada rumo a Fortaleza?"
+  ],
+  "fiscal": [
+    "Por que a base do ICMS veio zerada?",
+    "Onde eu encontro a razão social no arquivo da NF-e?",
+    "O DANFE está com preço diferente da compra.",
+    "O que aconteceu com o XML que mandei hoje de manhã?",
+    "Verifique se houve duplicidade da nota do fornecedor.",
+    "A emissão do documento de devolução foi autorizada?",
+    "Conferência do total dos impostos do item 12",
+    "Me localiza a chave eletrônica desse documento fiscal.",
+    "Tem alguma nota com pedido sem vínculo?",
+    "Checagem dos códigos tributários das impressoras"
+  ],
+  "lab": [
+    "Quero comparar a transformação para os campos do Protheus.",
+    "O A1_COD é o mesmo na filial antiga?",
+    "Que valor vou ver no B1_COD dessa impressora?",
+    "Preciso de um exemplo escrito em TL++.",
+    "Verifique as inconsistências no ensaio da venda para o ERP.",
+    "Qual código vai no campo C5_LOJACLI?",
+    "O que saiu no recibo de simulação do laboratório?",
+    "Visualizar o vínculo do produto entre a Suite e o Protheus",
+    "Onde fica o teste de conversão da linha do item pedido?",
+    "A loja da empresa 15 está correta no cadastro do ambiente de teste?"
+  ],
+  "bi": [
+    "Quantas vendas fizemos em média por dia no semestre?",
+    "Gráfico de remessas por semana, por favor.",
+    "Compara o percentual de faturamento de dois períodos.",
+    "Qual a média de unidades por pedido da carteira?",
+    "Preciso levar um painel de resultados à reunião.",
+    "Top cinco clientes por volume de vendas",
+    "Quero a visão mensal de receita menos devoluções.",
+    "Qual foi a taxa de falhas nas integrações este ano?",
+    "Mostra o relatório de tendências de ocupação.",
+    "Quanto entraria no mês se todos os recebíveis fossem pagos?"
+  ],
+  "connect": [
+    "O aplicativo voltou a receber mensagens do webhook?",
+    "Última vez em que a integração recebeu dados do fiscal",
+    "A execução 732 bateu no limite de tentativas?",
+    "Posso rever o JSON da resposta daquela API?",
+    "Tem evento repetido esperando na fila de entrada?",
+    "O que significa o código 502 do envio automático?",
+    "Quanto tempo até a próxima tentativa de sincronizar?",
+    "Onde eu confiro a transformação do payload de saída?",
+    "Requisições que o serviço do parceiro deixou sem resposta",
+    "O conector de pedidos foi desligado?"
+  ],
+  "flow": [
+    "Quem valida minha solicitação de férias agora?",
+    "Tenho algo esperando o meu parecer como gestor?",
+    "Rejeitei uma requisição sem querer. Posso devolver para análise?",
+    "Qual a próxima decisão do processo de compras?",
+    "Qual nível de autorização é exigido para essa despesa?",
+    "O pedido de reembolso passou na segunda alçada?",
+    "A gerente assinou a liberação do pagamento?",
+    "Posso indicar um substituto para aprovar contratos durante minha licença?",
+    "Conferir o histórico de pareceres do processo",
+    "Por que mandaram esse pedido de aprovação para mim?"
+  ],
+  "helpdesk": [
+    "Quem está no plantão para responder ao ticket da manhã?",
+    "Alguém deu retorno ao usuário do caixa 4?",
+    "O prazo de resolução da reclamação acabou?",
+    "O protocolo de suporte tem uma resposta do fornecedor?",
+    "Mostre os incidentes atribuídos ao time de atendimento.",
+    "Ver as solicitações de auxílio do supermercado no fim de semana",
+    "Como eu transfiro o atendimento para outro analista?",
+    "Preciso acionar o suporte por causa do coletor quebrado.",
+    "A operadora conseguiu falar com o cliente que pediu ajuda?",
+    "Quais chamados o Felipe precisa encerrar?"
+  ]
+}

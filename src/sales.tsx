@@ -187,6 +187,7 @@ export default function Sales({ api, notify, demo, tick, canWrite }: Props) {
                     <td data-label="Ações">
                       <div className="actions">
                         {demo &&
+                          import.meta.env.MODE !== "showcase" &&
                           o.status !== "cancelled" &&
                           (o.job ? (
                             <small>{o.job}</small>

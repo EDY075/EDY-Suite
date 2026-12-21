@@ -22,6 +22,14 @@ p.on("dialog", (d) => d.accept());
 p.setDefaultTimeout(4200);
 const click = (name, r = p) =>
   r.getByRole("button", { name, exact: true }).first().click();
+const theme = async (name, key) => {
+  await click("Alternar tema");
+  const group = p.getByRole("group", { name: "Aparência" });
+  await group.getByRole("button", { name }).click();
+  assert.equal(await p.locator("html").getAttribute("data-theme"), key);
+  assert.equal(await p.evaluate(() => localStorage.theme), key);
+  assert.equal(await group.count(), 0);
+};
 const snap = async (name) => {
   await p.waitForTimeout(300);
   await p.evaluate(() => document.fonts.ready);
@@ -183,7 +191,7 @@ async function matrix() {
         await new Promise((r) => requestAnimationFrame(r));
         const over = [
           ...document.querySelectorAll(
-            "button,.lg-row,.lab-row,h1,h2,.metrics strong,dialog,header,.panel,.actions,form,.inner",
+            "button,.themeOptions,.lg-row,.lab-row,h1,h2,.metrics strong,dialog,header,.panel,.actions,form,.inner",
           ),
         ]
           .filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 3)
@@ -248,7 +256,15 @@ async function matrix() {
   await p.getByText("Nenhum envio registrado.").waitFor();
   await click("Eventos de acesso");
   await go("hub");
+  assert.equal(await p.locator(".askBtn").innerText(), "");
+  assert.equal(await p.locator(".askBtn svg").count(), 1);
   await click("Alternar tema");
+  await p.keyboard.press("Escape");
+  assert.equal(await p.getByRole("group", { name: "Aparência" }).count(), 0);
+  await theme("Névoa", "nevoa");
+  await p.reload();
+  await p.locator("h1").waitFor();
+  assert.equal(await p.locator("html").getAttribute("data-theme"), "nevoa");
   await snap("light");
   await scan("light");
   await click("Recolher menu");
@@ -284,7 +300,12 @@ async function matrix() {
   await p.getByRole("heading", { name: "Ecossistema EDY" }).waitFor();
   await p.locator(".toast").waitFor({ state: "hidden", timeout: 7000 });
   await snap("map-light");
+  await theme("Ardósia", "ardosia");
   await click("Alternar tema");
+  await scan("slate");
+  await p.keyboard.press("Escape");
+  await snap("map-slate");
+  await theme("Grafite", "grafite");
   await scan("map");
   await snap("map");
   assert.equal(await p.locator(".ecoGrid button").count(), 12);
@@ -311,8 +332,8 @@ async function matrix() {
     return run;
   };
   await click("Executar automático");
-  await click("Alternar tema");
-  await click("Alternar tema");
+  await theme("Névoa", "nevoa");
+  await theme("Grafite", "grafite");
   await p
     .locator(".ecoTimeline li")
     .first()

@@ -249,3 +249,21 @@ test("Assistente detalha grupos por referência e reserva o monitoramento à adm
   await ask("Monitoramento", 2, 403);
   await ask("Devoluções do PV-00011", 3, 403);
 });
+
+test("A matriz não aceita o nome reservado e o comercial recebe somente o catálogo necessário", async (t) => {
+  assert.equal(
+    userSchema.safeParse([{ ...profiles[0], tenant: "default" }]).success,
+    false,
+  );
+  const app = await buildApp({ demo: true });
+  t.after(() => app.close());
+  const response = await app.inject("/api/sales/list");
+  assert.deepEqual(Object.keys(response.json().products[0]).sort(), [
+    "cents",
+    "id",
+    "name",
+    "reserved",
+    "sku",
+    "stock",
+  ]);
+});

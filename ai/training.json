@@ -12,50 +12,67 @@
     "flow",
     "helpdesk"
   ],
-  "training_rows": 1755,
-  "unique_prompts": 720,
+  "training_rows": 2067,
+  "unique_prompts": 876,
   "validation_by_epoch": [
     {
-      "correct": 40,
-      "cross_entropy": 1.983673,
-      "checks_passed": 1,
+      "correct": 47,
+      "cross_entropy": 1.409261,
+      "logistics": 6,
+      "worst_area": 2,
+      "checks_passed": 6,
       "checks_required": 8
     },
     {
-      "correct": 77,
-      "cross_entropy": 0.372274,
-      "checks_passed": 7,
+      "correct": 80,
+      "cross_entropy": 0.271565,
+      "logistics": 8,
+      "worst_area": 7,
+      "checks_passed": 8,
       "checks_required": 8
     },
     {
-      "correct": 84,
-      "cross_entropy": 0.270974,
-      "checks_passed": 7,
-      "checks_required": 8
-    },
-    {
-      "correct": 83,
-      "cross_entropy": 0.283885,
+      "correct": 86,
+      "cross_entropy": 0.224931,
+      "logistics": 10,
+      "worst_area": 9,
       "checks_passed": 8,
       "checks_required": 8
     },
     {
       "correct": 83,
-      "cross_entropy": 0.472698,
+      "cross_entropy": 0.198055,
+      "logistics": 7,
+      "worst_area": 7,
+      "checks_passed": 8,
+      "checks_required": 8
+    },
+    {
+      "correct": 83,
+      "cross_entropy": 0.167351,
+      "logistics": 8,
+      "worst_area": 8,
       "checks_passed": 8,
       "checks_required": 8
     }
   ],
-  "selected_epoch": 4,
+  "selected_epoch": 3,
   "loss_by_epoch": [
-    3.07096,
-    0.8836,
-    0.14146,
-    0.04395,
-    0.02266
+    2.78071,
+    0.61796,
+    0.12187,
+    0.04497,
+    0.00826
   ],
-  "steps": 550,
+  "steps": 650,
   "trainable_params": 548736,
   "device": "NVIDIA GeForce RTX 3060 Ti",
-  "seconds": 62.3
+  "seconds": 84.84,
+  "learning_rate": 0.00035,
+  "sources": [
+    "prompts",
+    "variations",
+    "operations",
+    "contexts"
+  ]
 }

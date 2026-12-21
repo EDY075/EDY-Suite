@@ -574,7 +574,9 @@ export default function Ecosystem(props: Props) {
                 <h2>Da proposta ao pagamento</h2>
                 <p>
                   Uma distribuidora pediu quatro coletores. Acompanhe o pedido e
-                  veja o que muda em cada área.
+                  veja o que muda em cada área.{" "}
+                  {import.meta.env.MODE === "showcase" &&
+                    "Use apenas dados de exemplo. A simulação fica nesta aba."}
                 </p>
               </div>
               <div className="ecoStart">

@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import {
@@ -10,7 +9,8 @@ import {
 } from "../shared.ts";
 import type { Run } from "../scenario.ts";
 import { plan, type Plan } from "./operator.ts";
-import { atomic, type openStores } from "./tenants.ts";
+import { atomic } from "./domain.ts";
+import type { openStores } from "./tenants.ts";
 
 type Action = NonNullable<Plan["action"]>;
 type Command = Action & { sequence?: boolean };
@@ -110,7 +110,7 @@ export function jobs(
     const links = details.links.filter((l) => allowed(a.role, l.area));
     if (!action) return { ...details, links };
     check(a, action);
-    const id = randomUUID(),
+    const id = crypto.randomUUID(),
       now = Date.now();
     const link = links.find((l) => l.area === action.area) || {
       area: action.area,
@@ -297,7 +297,7 @@ export function jobs(
       }
     }
   }, 300000);
-  cleanup.unref();
+  cleanup.unref?.();
   return {
     prepare,
     history,

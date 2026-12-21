@@ -20,13 +20,11 @@ import {
   PanelLeft,
   ReceiptText,
   Blocks,
-  Sun,
-  Moon,
+  Search,
   Menu,
   X,
   LogOut,
   RefreshCw,
-  ScanSearch,
 } from "lucide-react";
 import {
   areas,
@@ -41,6 +39,7 @@ import {
 import { Hub, Assistant } from "./portal";
 import { selectedId } from "./reference";
 import "./style.css";
+import { ThemePicker } from "./theme";
 import { useJobs } from "./copilot";
 const screens = {
   hub: Hub,
@@ -78,6 +77,8 @@ function notifyTabs() {
   localStorage.setItem("edy-auth-change", crypto.randomUUID());
 }
 const api: Api = async (path, data, key) => {
+  if (import.meta.env.MODE === "showcase")
+    return (await import("./public-demo")).request(path, data, key);
   const headers: Record<string, string> = {};
   if (account && path !== "/auth/login") headers["X-EDY-Actor"] = account;
   if (data !== undefined) {
@@ -102,7 +103,13 @@ const current = () =>
 function Brand() {
   return (
     <div className="brand">
-      <img width="29" height="29" alt="" src="/edy.svg" />
+      <svg className="mark" aria-hidden="true" viewBox="0 0 40 40">
+        <rect width="40" height="40" rx="8" fill="var(--accent)" />
+        <path
+          fill="var(--on)"
+          d="M7 7h26l-6 6H7Zm0 10h20l-6 6H7Zm0 10h16l6-6 5 5-7 7H7Z"
+        />
+      </svg>
       <span>
         <b>EDY</b> Suite
       </span>
@@ -118,7 +125,6 @@ function App() {
     [msg, show] = useState(""),
     [mobile, open] = useState(false),
     [slim, shrink] = useState(localStorage.rail === "1"),
-    [light, theme] = useState(localStorage.theme === "light"),
     [assistant, ask] = useState(false);
   const [question, promptAssistant] = useState("");
   const timer = useRef<number>(0);
@@ -162,7 +168,10 @@ function App() {
     async function inspect() {
       try {
         await refresh();
-        if (new URLSearchParams(location.search).get("auth") === "ready") {
+        if (
+          import.meta.env.MODE !== "showcase" &&
+          new URLSearchParams(location.search).get("auth") === "ready"
+        ) {
           history.replaceState(null, "", location.pathname);
           notifyTabs();
         }
@@ -191,7 +200,8 @@ function App() {
     }
     void inspect();
     const changed = (e: StorageEvent) => {
-      if (e.key === "edy-auth-change") resetView();
+      if (import.meta.env.MODE !== "showcase" && e.key === "edy-auth-change")
+        resetView();
     };
     window.addEventListener("storage", changed);
     window.addEventListener("expired", resetView);
@@ -256,22 +266,42 @@ function App() {
     return () => window.removeEventListener("keydown", key);
   }, []);
   useEffect(() => {
-    document.documentElement.classList.toggle("light", light);
-    localStorage.theme = light ? "light" : "dark";
     localStorage.rail = slim ? "1" : "0";
     document.title = areaName[area] + " · EDY Suite";
-  }, [light, slim, area]);
+  }, [slim, area]);
   const notify = useCallback((s: string) => {
     show(s);
     tock((n) => n + 1);
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => show(""), 3200);
   }, []);
+  useEffect(() => {
+    if (import.meta.env.MODE !== "showcase") return;
+    const full = () =>
+      notify(
+        "A aba está sem espaço. As alterações serão perdidas ao recarregar.",
+      );
+    window.addEventListener("storage-full", full);
+    return () => window.removeEventListener("storage-full", full);
+  }, [notify]);
   const queue = useJobs(api, session?.actor.id, assistant, notify);
   if (checking)
     return (
       <main className="login">
         <p role="status">Verificando acesso…</p>
+      </main>
+    );
+  if (!session && import.meta.env.MODE === "showcase")
+    return (
+      <main className="login">
+        <section>
+          <Brand />
+          <h1>Não foi possível abrir a demonstração</h1>
+          <p>Tente recarregar a página em uma nova aba.</p>
+          <button className="btn" onClick={() => location.reload()}>
+            Recarregar
+          </button>
+        </section>
       </main>
     );
   if (!session)
@@ -398,6 +428,27 @@ function App() {
           ))}
         </nav>
         <div className="navBottom">
+          {import.meta.env.MODE === "showcase" && (
+            <button
+              className="collapse"
+              aria-label="Reiniciar simulação"
+              title="Reiniciar simulação"
+              onClick={() => {
+                if (
+                  confirm(
+                    "Limpar os dados da simulação nesta aba e voltar ao início?",
+                  )
+                ) {
+                  sessionStorage.removeItem("edy-suite-v4");
+                  window.location.replace(location.pathname + "#scenario");
+                  window.location.reload();
+                }
+              }}
+            >
+              <RefreshCw />
+              <span>Reiniciar simulação</span>
+            </button>
+          )}
           <div className="service">
             <i />
             <div>
@@ -406,7 +457,7 @@ function App() {
                   ? actor.tenant || "Matriz · São Paulo"
                   : "Simulação de funcionamento"
                 : actor.tenant || "Ambiente autenticado"}
-              <small>EDY Suite · 0.3</small>
+              <small>EDY Suite · 0.4</small>
             </div>
           </div>
           <button
@@ -444,15 +495,14 @@ function App() {
           <button
             aria-label="Assistente"
             aria-keyshortcuts="Control+k"
-            className="askBtn"
+            title="Pesquisar com o assistente"
+            className="icon askBtn"
             onClick={() => ask(true)}
           >
-            <ScanSearch />
-            <span>Assistente</span>
+            <Search />
             {queue.count > 0 && (
               <i title="Execuções em andamento">{queue.count}</i>
             )}
-            <kbd aria-hidden="true"></kbd>
           </button>
           <button
             className="icon"
@@ -462,14 +512,7 @@ function App() {
           >
             <RefreshCw />
           </button>
-          <button
-            className="icon"
-            aria-label="Alternar tema"
-            title={light ? "Argila · Usar Carvão" : "Carvão · Usar Argila"}
-            onClick={() => theme(!light)}
-          >
-            {light ? <Moon /> : <Sun />}
-          </button>
+          <ThemePicker />
           <span className="avatar" title={actor.name}>
             {actor.name
               .split(" ")
@@ -517,4 +560,6 @@ function App() {
     </div>
   );
 }
+if (import.meta.env.MODE === "showcase" && !location.hash)
+  history.replaceState(null, "", "#scenario");
 createRoot(document.getElementById("root")!).render(<App />);

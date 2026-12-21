@@ -1,0 +1,96 @@
+{
+  "n": 90,
+  "correct": 80,
+  "accuracy": 0.8888888888888888,
+  "by_area": {
+    "sales": {
+      "n": 10,
+      "correct": 8
+    },
+    "wms": {
+      "n": 10,
+      "correct": 10
+    },
+    "tms": {
+      "n": 10,
+      "correct": 8
+    },
+    "fiscal": {
+      "n": 10,
+      "correct": 10
+    },
+    "lab": {
+      "n": 10,
+      "correct": 8
+    },
+    "bi": {
+      "n": 10,
+      "correct": 9
+    },
+    "connect": {
+      "n": 10,
+      "correct": 7
+    },
+    "flow": {
+      "n": 10,
+      "correct": 10
+    },
+    "helpdesk": {
+      "n": 10,
+      "correct": 10
+    }
+  },
+  "errors": [
+    {
+      "text": "Passa os dados do PV-80042 pra mim.",
+      "area": "sales",
+      "prediction": "lab"
+    },
+    {
+      "text": "Posso ver a relação de produtos que vendi no balcão?",
+      "area": "sales",
+      "prediction": "wms"
+    },
+    {
+      "text": "Quero saber se o cliente já está com os equipamentos em mãos.",
+      "area": "tms",
+      "prediction": "wms"
+    },
+    {
+      "text": "Preciso da assinatura de quem aceitou os produtos na loja ontem.",
+      "area": "tms",
+      "prediction": "flow"
+    },
+    {
+      "text": "O A1_COD é o mesmo na filial antiga?",
+      "area": "lab",
+      "prediction": "fiscal"
+    },
+    {
+      "text": "Que valor vou ver no B1_COD dessa impressora?",
+      "area": "lab",
+      "prediction": "sales"
+    },
+    {
+      "text": "Qual foi a taxa de falhas nas integrações este ano?",
+      "area": "bi",
+      "prediction": "connect"
+    },
+    {
+      "text": "Última vez em que a integração recebeu dados do fiscal",
+      "area": "connect",
+      "prediction": "fiscal"
+    },
+    {
+      "text": "O que significa o código 502 do envio automático?",
+      "area": "connect",
+      "prediction": "tms"
+    },
+    {
+      "text": "Requisições que o serviço do parceiro deixou sem resposta",
+      "area": "connect",
+      "prediction": "helpdesk"
+    }
+  ],
+  "cross_entropy": 0.694801
+}

@@ -23,3 +23,7 @@ Revisão de 0.3 em contexto separado e somente leitura. Escopo de estados, integ
 A equipe de interface assume temas, componentes e marca em CSS, HTML e SVG. A equipe do operador cuida do catálogo interpretado e seus testes. A coordenação implementa a fila persistente, a autorização, o histórico, a navegação e a validação conjunta. Uma revisão separada examina esses contratos.
 
 A revisão do operador encontrou interpretações ambíguas, uma permissão ausente para grupos e o agendamento antecipado da recuperação da fila. A implementação restringiu a gramática, incluiu a criação de grupos, iniciou a recuperação após a validação de identidade e limitou a retenção de resumos. A verificação integrada aprovou 65 testes, 638 combinações de tela, os sete perfis e a troca de sessão em duas abas. O ensaio é local e a demonstração permanece privada.
+
+## Versão 0.4.0
+
+A coordenação integrou a publicação isolada da demonstração e a revisão do código. A equipe de temas atualizou as três paletas. A equipe de classificação reproduziu os conjuntos e entregou o adaptador em separado. Dois revisores examinaram os controles locais e o pacote estático. O vídeo preserva as edições anteriores.

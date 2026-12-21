@@ -66,7 +66,7 @@ const info = z.object({
 const envelope = z.object({ NFe: z.object({ infNFe: info }) });
 const document = z.union([envelope, z.object({ nfeProc: envelope })]);
 function parse(raw: string): Invoice {
-  if (Buffer.byteLength(raw) > 262144)
+  if (new TextEncoder().encode(raw).byteLength > 262144)
     throw new Problem(413, "O arquivo excede 256 KiB.");
   const xml = raw.replace(/^\uFEFF/, "").trim();
   if (

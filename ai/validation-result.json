@@ -1,19 +1,19 @@
 {
   "n": 90,
-  "correct": 83,
-  "accuracy": 0.9222222222222223,
+  "correct": 85,
+  "accuracy": 0.9444444444444444,
   "by_area": {
     "sales": {
       "n": 10,
-      "correct": 8
+      "correct": 9
     },
     "wms": {
       "n": 10,
-      "correct": 8
+      "correct": 9
     },
     "tms": {
       "n": 10,
-      "correct": 8
+      "correct": 9
     },
     "fiscal": {
       "n": 10,
@@ -25,15 +25,15 @@
     },
     "bi": {
       "n": 10,
-      "correct": 10
+      "correct": 9
     },
     "connect": {
       "n": 10,
-      "correct": 10
+      "correct": 9
     },
     "flow": {
       "n": 10,
-      "correct": 9
+      "correct": 10
     },
     "helpdesk": {
       "n": 10,
@@ -41,11 +41,6 @@
     }
   },
   "errors": [
-    {
-      "text": "Tem algum pedido em nome de Aurora?",
-      "area": "sales",
-      "prediction": "lab"
-    },
     {
       "text": "PV-00009",
       "area": "sales",
@@ -57,25 +52,20 @@
       "prediction": "fiscal"
     },
     {
-      "text": "Saldo físico da impressora térmica",
-      "area": "wms",
-      "prediction": "connect"
-    },
-    {
       "text": "Quem recebeu a encomenda do PV-00011?",
       "area": "tms",
       "prediction": "sales"
     },
     {
-      "text": "Pedidos que ainda estão a caminho",
-      "area": "tms",
+      "text": "Preciso dos números para a reunião de diretoria.",
+      "area": "bi",
       "prediction": "flow"
     },
     {
-      "text": "A alçada é da diretoria ou do coordenador?",
-      "area": "flow",
-      "prediction": "bi"
+      "text": "Existe algum job travado?",
+      "area": "connect",
+      "prediction": "helpdesk"
     }
   ],
-  "cross_entropy": 0.283885
+  "cross_entropy": 0.270673
 }

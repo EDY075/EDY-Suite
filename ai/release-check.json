@@ -1,0 +1,74 @@
+{
+  "sales": [
+    "A Camisaria Dias ficou com o pedido grande ou o pequeno?",
+    "Preciso consultar o valor unitário acertado com a compradora.",
+    "Renegociar o pedido que fizemos para a clínica na quarta-feira",
+    "O que o Marquinhos da oficina costuma comprar aqui?",
+    "Preenchi o carrinho com dois itens iguais. Como corrijo a venda?",
+    "quem é o comprador responsável pela PV-81233"
+  ],
+  "wms": [
+    "Já conferiram os itens na entrada do centro de distribuição?",
+    "A reserva deixou só cinco unidades livres para venda?",
+    "Quero trocar o endereço de estocagem das luminárias.",
+    "Na posição G3 o inventário apontou falta de quatro caixas.",
+    "Onde armazeno as unidades que voltaram do cliente?",
+    "O separador pegou material da rua errada do depósito."
+  ],
+  "tms": [
+    "O pessoal da portaria recebeu a televisão que saiu ontem?",
+    "Quem está com a remessa agora, meu cliente ou o motorista?",
+    "As caixas estão em qual trecho entre Natal e Mossoró?",
+    "A mercadoria ficou retida no aeroporto de Viracopos?",
+    "A transportadora marcou uma segunda visita à escola?",
+    "Quem ficou encarregado de levar o pedido do restaurante?"
+  ],
+  "fiscal": [
+    "A inscrição do emitente no XML está correta?",
+    "Duas notas da mesma série podem ter esse número?",
+    "No DANFE a unidade está diferente do pedido. Onde sinalizo?",
+    "Há incidência de ISS neste documento?",
+    "Consulte a lista de notas que perderam o vínculo.",
+    "Quanto ficou destacado de ICMS na última aquisição?"
+  ],
+  "lab": [
+    "O código enviado ao Protheus identifica a matriz ou a filial?",
+    "Cadê o registro do teste que gravou os campos da SC6?",
+    "Demonstre a montagem do cadastro para a tabela de clientes do ERP.",
+    "Qual teste gerou o número daquele recibo simulado?",
+    "Quero saber se o vínculo da filial 05 está certo no laboratório.",
+    "Como fica o item da tabela SB1 em AdvPL?"
+  ],
+  "bi": [
+    "Qual o valor acumulado das vendas de ponta a ponta neste ano?",
+    "Painel com a participação de cada região na receita",
+    "Quero a evolução das taxas de devolução dos últimos três meses.",
+    "Qual o ticket médio no varejo comparado ao atacado?",
+    "Relatório das principais causas de atraso por mês",
+    "Preciso comparar a margem de duas linhas de produtos."
+  ],
+  "connect": [
+    "O envio automático ficou preso na fila de saída?",
+    "Como consulto o log de chamadas REST do conector?",
+    "Os aplicativos voltaram a trocar eventos depois da manutenção?",
+    "A mensagem repetida foi ignorada pelo integrador?",
+    "Achei uma falha no retorno da API do fornecedor.",
+    "O sistema externo respondeu ao webhook da tarde?"
+  ],
+  "flow": [
+    "Preciso da autorização do superior para concluir a requisição?",
+    "A decisão do responsável pela área já foi registrada?",
+    "Minha solicitação depende de uma ou duas aprovações?",
+    "O diretor devolveu o pedido de adiantamento pra corrigir.",
+    "Me diga qual é o próximo aprovador dessa despesa.",
+    "Ver o que está na minha fila para dar o aceite."
+  ],
+  "helpdesk": [
+    "O chamado ainda depende da resposta da equipe técnica?",
+    "Cliente perguntou se a central de ajuda já tratou o problema.",
+    "O suporte conseguiu resolver a falha da balança?",
+    "A quem atribuíram o atendimento da loja do Recife?",
+    "Quantas horas faltam para vencer o SLA deste ticket?",
+    "A reclamação tem número de protocolo?"
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "n": 54,
+  "correct": 46,
+  "accuracy": 0.8518518518518519,
+  "by_area": {
+    "sales": {
+      "n": 6,
+      "correct": 2
+    },
+    "wms": {
+      "n": 6,
+      "correct": 6
+    },
+    "tms": {
+      "n": 6,
+      "correct": 4
+    },
+    "fiscal": {
+      "n": 6,
+      "correct": 6
+    },
+    "lab": {
+      "n": 6,
+      "correct": 6
+    },
+    "bi": {
+      "n": 6,
+      "correct": 6
+    },
+    "connect": {
+      "n": 6,
+      "correct": 5
+    },
+    "flow": {
+      "n": 6,
+      "correct": 5
+    },
+    "helpdesk": {
+      "n": 6,
+      "correct": 6
+    }
+  },
+  "errors": [
+    {
+      "text": "A Camisaria Dias ficou com o pedido grande ou o pequeno?",
+      "area": "sales",
+      "prediction": "wms"
+    },
+    {
+      "text": "Renegociar o pedido que fizemos para a clínica na quarta-feira",
+      "area": "sales",
+      "prediction": "flow"
+    },
+    {
+      "text": "O que o Marquinhos da oficina costuma comprar aqui?",
+      "area": "sales",
+      "prediction": "wms"
+    },
+    {
+      "text": "Preenchi o carrinho com dois itens iguais. Como corrijo a venda?",
+      "area": "sales",
+      "prediction": "wms"
+    },
+    {
+      "text": "O pessoal da portaria recebeu a televisão que saiu ontem?",
+      "area": "tms",
+      "prediction": "connect"
+    },
+    {
+      "text": "As caixas estão em qual trecho entre Natal e Mossoró?",
+      "area": "tms",
+      "prediction": "wms"
+    },
+    {
+      "text": "O envio automático ficou preso na fila de saída?",
+      "area": "connect",
+      "prediction": "tms"
+    },
+    {
+      "text": "A decisão do responsável pela área já foi registrada?",
+      "area": "flow",
+      "prediction": "helpdesk"
+    }
+  ],
+  "cross_entropy": 0.472797
+}
