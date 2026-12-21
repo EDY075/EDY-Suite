@@ -1,0 +1,8 @@
+services:
+  suite:
+    environment:
+      EDY_OIDC_FILE: /run/secrets/oidc
+    secrets: [oidc]
+secrets:
+  oidc:
+    file: ${EDY_OIDC_CONFIG:?Informe a configuração OIDC do ambiente privado}

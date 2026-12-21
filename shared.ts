@@ -1,7 +1,8 @@
-export type Area = "lab" | "sales" | "wms" | "tms" | "fiscal" | "bi" | "hub";
+export type Area =
+  "lab" | "sales" | "wms" | "tms" | "fiscal" | "bi" | "hub" | "batches" | "ops";
 export type Role =
   "admin" | "lab" | "sales" | "wms" | "tms" | "fiscal" | "viewer";
-export type Actor = { id: string; name: string; role: Role };
+export type Actor = { id: string; name: string; role: Role; tenant?: string };
 export type Api = <T>(path: string, data?: unknown, key?: string) => Promise<T>;
 export type Props = {
   api: Api;
@@ -58,14 +59,20 @@ export const err = (e: unknown) =>
 export const areas: Area[] = [
   "hub",
   "sales",
+  "batches",
   "lab",
   "wms",
   "fiscal",
   "tms",
   "bi",
+  "ops",
 ];
 export const allowed = (r: Role, a: Area) =>
-  r === "admin" || a === "hub" || r === a || (r === "viewer" && a !== "lab");
+  r === "admin" ||
+  a === "hub" ||
+  r === a ||
+  (a === "batches" && (r === "sales" || r === "tms")) ||
+  (r === "viewer" && a !== "lab" && a !== "ops");
 export const stageName: Record<Order["status"], string> = {
   confirmed: "Confirmado",
   reserved: "Reservado",
@@ -82,4 +89,6 @@ export const areaName: Record<Area, string> = {
   fiscal: "Fiscal",
   tms: "Logística",
   bi: "Intelligence",
+  batches: "Pedidos agrupados",
+  ops: "Monitoramento",
 };

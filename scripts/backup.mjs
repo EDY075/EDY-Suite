@@ -4,6 +4,7 @@ import {
   createReadStream,
   createWriteStream,
   mkdirSync,
+  readdirSync,
   renameSync,
   rmSync,
 } from "node:fs";
@@ -20,11 +21,22 @@ if (
 )
   throw Error("Use --demo, --private ou --sandbox.");
 
+function ensureSingle(path) {
+  const siblings =
+    path === "data/demo.db" ? /^demo-.*\.db$/i : /^suite-.*\.db$/i;
+  if (readdirSync("data").some((name) => siblings.test(name)))
+    throw Error(
+      "A cópia simples só atende uma empresa. Use o cofre com npm run vault para incluir todas as empresas.",
+    );
+}
+
 async function snapshot(path, destination) {
+  ensureSingle(path);
   const db = new DatabaseSync(path, { readOnly: true });
   try {
     db.exec("PRAGMA busy_timeout=5000");
     await backup(db, destination);
+    ensureSingle(path);
   } finally {
     db.close();
   }
@@ -69,9 +81,23 @@ function verify(file, profile) {
       db.prepare("PRAGMA foreign_key_check").get()
     )
       throw Error("A cópia falhou na verificação de integridade.");
+    const version = db.prepare("PRAGMA user_version").get().user_version;
+    const tenant = db
+      .prepare("SELECT value FROM settings WHERE key='tenant'")
+      .get()?.value;
+    if (
+      ![0, 1, 2].includes(version) ||
+      (tenant !== "default" && !(tenant === undefined && version < 2))
+    )
+      throw Error("Confira versão e empresa antes de iniciar a cópia.");
     const current = db
       .prepare("SELECT value FROM settings WHERE key='profile'")
       .get()?.value;
+    const known = db
+      .prepare("SELECT value FROM settings WHERE key='tenants'")
+      .get()?.value;
+    if (known && known !== "[]")
+      throw Error("Use npm run vault para uma instalação multiempresa.");
     if (current !== profile)
       throw Error("O perfil do banco não corresponde à origem solicitada.");
   } finally {
@@ -86,6 +112,7 @@ if (mode === "--stream") {
   const path = "data/.snapshot-" + randomUUID();
   try {
     await snapshot("data/suite.db", path);
+    verify(path, "sandbox");
     await pipeline(createReadStream(path), process.stdout);
   } finally {
     rmSync(path, { force: true });

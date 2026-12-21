@@ -1,3 +1,10 @@
 # Critérios iniciais
 
 O EDY Flow verificou o benefício de uma chave única de criação e versão em decisões concorrentes. O EDY Connect separa o aceite de um envio da confirmação do destino. Nesta suíte, a camada comum controla idempotência por operação, transação e autenticação. Cada domínio valida dados, confere a versão do documento no comando e registra suas próprias transições. Testes usam bases isoladas.
+
+## Versão 0.2.0
+
+- A revisão identificou que os eventos de autenticação passavam fora da seleção de empresa. Os testes do módulo de plataforma agora fazem login em duas empresas, repetem referências comerciais e comparam o assistente e os registros administrativos após reabrir os bancos.
+- Uma instalação com sete perfis e duas abas atingiu o limite de consultas de sessão em um minuto. A consulta passou para 60 por minuto, mantendo 12 tentativas de login. O proxy informa o IP do cliente apenas pelo endereço interno configurado.
+- A ausência de uma filial precisa ser distinguida de um cadastro novo. A matriz mantém a relação de empresas já criadas. A abertura e o cofre recusam o conjunto incompleto. No Windows os testes precisam fechar cada conexão SQLite antes de remover os diretórios temporários.
+- A revisão de devoluções confirmou que uma entrada em estoque altera o líquido físico e preserva o valor bruto. O Intelligence confere os dois valores com os documentos originais e exporta a diferença.

@@ -28,13 +28,15 @@ Para o PV-00001, o teste envia duas solicitações simultâneas com a mesma chav
 
 `npm run bench` inicia um servidor HTTP em porta aleatória de loopback. Após 12 pedidos de aquecimento, 12 clientes assíncronos executam 12 pedidos cada. A amostra contém 144 pedidos e 864 requisições. Cada ciclo cria, reserva, separa, despacha, entrega e consulta o mesmo pedido na Central. Ao fim, o BI deve registrar mais 144 entregas, 144 unidades a menos e o mesmo total de reservas.
 
-Três execuções locais com Node 24.21.0 passaram pelas asserções. Cada percentil mede a latência por requisição, incluindo a leitura da resposta JSON.
+Na versão 0.1, três execuções locais com Node 24.21.0 passaram pelas asserções. Cada percentil mede a latência por requisição, incluindo a leitura da resposta JSON.
 
 | Execução | Requisições/s | p50 em ms | p95 em ms | p99 em ms |
 | -------- | ------------: | --------: | --------: | --------: |
 | 1        |         1.229 |      9,39 |     14,14 |     15,16 |
 | 2        |         1.152 |      9,92 |     15,59 |     17,92 |
 | 3        |         1.045 |     10,90 |     17,56 |     20,93 |
+
+Na versão 0.2.0, uma rodada de 864 requisições e 144 pedidos passou com 941 requisições por segundo. A mediana foi 12,28 ms, o p95 foi 18,91 ms e o p99 foi 20,78 ms. O teste usou SQLite em memória e não mediu disco, rede pública, inferência nem autenticação federada.
 
 São amostras curtas para acompanhar regressões locais. A medição exclui persistência em disco, autenticação, TLS, rede externa, inferência e integrações. Antes de estimar capacidade em produção, repita a carga no ambiente de destino com volume representativo de dados e duração maior.
 

@@ -4,3 +4,12 @@ Coordenação assume shared.ts, esquema comum de pedidos e produtos, API e sess�
 Após confirmação de escopo, coordenação assume também sales com ponte CSV, suporte, integração Enterprise, apresentação cinematográfica e validação local. Área lab é Protheus Lab, fiscal é conferência documental de NF-e.
 
 A revisão independente encontrou a possibilidade de resultados de outro cliente, tarefas de administração na fila geral, armazenamento da prévia fiscal, transição fiscal sem tarefa e perda do filtro por pedido. Foram corrigidos os filtros, as permissões, o armazenamento e os atalhos. Os testes de regressão estão em tests/suite.test.ts, tests/ui.mjs e tests/access.mjs.
+
+## Ciclo 0.2
+
+Coordenação cuida de autorização, isolamento por empresa, integração de identidade, monitoramento, vídeo e aceite. Implementação comercial assume exclusivamente server/batches.ts, src/batches.tsx e CSS próprio, testes e guia do módulo. Implementação de identidade assume server/identity.ts e seus testes e guia. Operações assume infraestrutura de backup externo opcional, restore e TLS em scripts e infra dedicados. Revisão independente posterior sem edições. Testes sempre com bancos isolados. Nenhuma publicação ou alteração em repositórios vizinhos.
+A revisão independente do ciclo 0.2 cobre identidade, isolamento por empresa, contingência, trilha operacional e devoluções. A coordenação verifica os apontamentos e executa a validação integrada.
+No fechamento, operações mantém o cofre e o backup legado, a implementação comercial trata a leitura líquida no Intelligence e a coordenação cuida das demais correções e validação final. Revisão independente sem edições.
+Complementos do piloto sob coordenação. A implementação de integração prepara um ensaio offline de contrato do Lab e do processo de aprovação em arquivos próprios. A revisão independente confere novamente o isolamento e o cofre. A coordenação cuida da experiência, do assistente e da verificação do pacote.
+
+A revisão de fechamento indicou três ajustes incorporados pela coordenação. O perfil TLS reserva IPs separados para aplicação e proxy, o retorno OIDC informa as demais abas sobre a troca de conta e a matriz registra as filiais abertas para detectar ausências. Os testes de plataforma e cofre cobrem os cenários locais. O ambiente do provedor corporativo permanece fora desse ensaio.

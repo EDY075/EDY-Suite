@@ -1,0 +1,56 @@
+.ops-panel .filters {
+  gap: 0.6rem;
+}
+.ops-panel .filters button[aria-pressed] {
+  padding: 0.6rem 0.8rem;
+  color: var(--muted);
+}
+.ops-panel .filters button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.ops-panel .filters + .filters {
+  border-top: 1px solid var(--grid);
+  justify-content: space-between;
+}
+.ops-balance h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+}
+.ops-balance h2 svg {
+  color: var(--accent);
+}
+.ops-line {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 0.6rem;
+  border-top: 1px solid var(--grid);
+  padding: 1rem 1.3rem;
+  font-size: 0.84rem;
+}
+.ops-line small {
+  margin-top: 0.18rem;
+}
+.ops-line :last-child {
+  justify-self: end;
+}
+@media (max-width: 660px) {
+  .ops-line {
+    grid-template-columns: 1fr 1fr;
+    padding: 0.9rem;
+  }
+  .ops-line :last-child {
+    justify-self: start;
+  }
+  .ops-line > span:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 360px) {
+  .ops-line {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,3 +1,4 @@
+import { generateSecret, generateSync } from "otplib";
 import { chromium } from "playwright";
 import { buildApp } from "../server/app.ts";
 import { areaName, areas, allowed } from "../shared.ts";
@@ -6,7 +7,15 @@ import assert from "node:assert/strict";
 const users = ["viewer", "lab", "sales", "wms", "tms", "fiscal", "admin"].map(
   (role) => ({ role, id: role, name: "Teste " + role, token: randomUUID() }),
 );
-const app = await buildApp({ fixtures: true, users });
+const multi = {
+  id: "teste-sul",
+  role: "admin",
+  name: "Operação Sul",
+  tenant: "sul",
+  token: randomUUID(),
+  totp: generateSecret(),
+};
+const app = await buildApp({ fixtures: true, users: [...users, multi] });
 const url = await app.listen({ host: "127.0.0.1", port: 0 });
 const b = await chromium.launch({
   channel: process.env.CI ? undefined : "chrome",
@@ -83,6 +92,40 @@ try {
     await p.close();
     console.log("Perfil verificado", u.role);
   }
+  const context = await b.newContext();
+  context.setDefaultTimeout(8500);
+  const first = await context.newPage(),
+    second = await context.newPage();
+  for (const page of [first, second]) {
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(url);
+    await page.getByLabel("Chave de acesso").waitFor();
+  }
+  await first.getByLabel("Chave de acesso").fill(multi.token);
+  await first
+    .getByLabel("Código do autenticador")
+    .fill(generateSync({ secret: multi.totp }));
+  await first.getByRole("button", { name: "Entrar", exact: true }).click();
+  for (const page of [first, second])
+    await page.locator(".who").filter({ hasText: multi.name }).waitFor();
+  await second.getByRole("button", { name: "Sair", exact: true }).click();
+  for (const page of [first, second])
+    await page.getByLabel("Chave de acesso").waitFor();
+  await second.getByLabel("Chave de acesso").fill(users[0].token);
+  await second.getByRole("button", { name: "Entrar", exact: true }).click();
+  for (const page of [first, second]) {
+    await page.locator(".who").filter({ hasText: users[0].name }).waitFor();
+    assert.equal(await page.getByText(multi.name).count(), 0);
+    assert.equal(
+      await page
+        .locator("nav")
+        .getByRole("button", { name: areaName.ops, exact: true })
+        .count(),
+      0,
+    );
+  }
+  await context.close();
+  console.log("MFA e troca de perfil em duas abas verificados");
   assert.deepEqual(errors, []);
 } finally {
   await b.close();

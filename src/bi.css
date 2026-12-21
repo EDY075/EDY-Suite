@@ -1,3 +1,50 @@
+.bi-physical {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.bi-physical dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.bi-physical dt {
+  font-size: 0.82rem;
+}
+.bi-physical dd {
+  font-size: 1.22rem;
+  font-weight: 620;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.26rem;
+}
+.bi-physical dl > div:last-child dd {
+  color: var(--accent);
+}
+.bi-physical .between {
+  border-top: 1px solid var(--grid);
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+}
+.bi-physical p {
+  font-size: 0.78rem;
+  flex: 1 1 28rem;
+}
+@container (max-width: 36rem) {
+  .bi-physical dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bi-physical dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 0.6rem;
+  }
+  .bi-physical dd {
+    margin: 0;
+    font-size: 1.06rem;
+  }
+}
 .bi-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);

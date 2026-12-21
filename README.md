@@ -1,6 +1,6 @@
 # EDY Suite
 
-**Do pedido à entrega** · Demonstração local em português brasileiro · Versão 0.1.0
+**Do pedido à entrega** · Demonstração local em português brasileiro · Versão 0.2.0
 
 Uma distribuidora vendeu quatro coletores. O cliente quer saber se a carga já saiu. Na Central, o atendente acompanha o pedido, confere o despacho e identifica quem precisa agir quando há uma ocorrência.
 
@@ -38,6 +38,9 @@ flowchart LR
   CRM[CRM] -->|CSV| Venda[Pedidos]
   Venda -->|Simulação| Lab[Protheus Lab]
   Venda -->|Envio local| Connect[Connect]
+  Venda --> Grupo[Pedidos agrupados]
+  Grupo -->|Parcelas| WMS
+  TMS -->|Devolução conferida| WMS
   Venda --> WMS[Warehouse]
   Venda --> Fiscal[Fiscal]
   WMS --> TMS[Logística]
@@ -52,6 +55,8 @@ flowchart LR
 | Área                                       | O que experimentar                                                                                                              |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | [Pedidos](docs/images/sales.png)           | Importar empresas do CRM, calcular o total, criar um pedido, enviar ao Connect local e repetir o envio sem criar outra execução |
+| [Pedidos agrupados](docs/batches.md)       | Reunir produtos, acompanhar remessas parciais e registrar a devolução de uma parcela entregue                                   |
+| [Monitoramento](docs/seguranca.md)         | Verificar reservas, envios pendentes, histórico e falhas da própria empresa com perfil de administração                         |
 | [Protheus Lab](docs/lab.md)                | Mapear cliente, loja e produto por empresa e filial. Examinar o recibo imutável, JSON e exemplo AdvPL                           |
 | [Warehouse e Logística](docs/logistica.md) | Receber, reservar, liberar, separar, despachar, registrar incidentes e comprovar entregas                                       |
 | [Fiscal](docs/fiscal.md)                   | Conferir itens, quantidade e valor em XML. Identificar divergências e encaminhar revisões                                       |
@@ -59,6 +64,12 @@ flowchart LR
 | [Central](docs/arquitetura.md)             | Manter o pedido selecionado ao mudar de área, abrir tarefas, consultar o Connect e acompanhar pendências do Flow                |
 
 ![Intelligence com indicadores, série de pedidos, ocupação do estoque e conferência fiscal](docs/images/bi-ok.png)
+
+## Quando só parte da venda chegou
+
+Abra **Pedidos agrupados** e localize **AG-00001** na base de exemplo. Uma parcela foi entregue e a outra está reservada. Ao receber de volta uma unidade da parcela entregue, registre o motivo e confirme. A unidade volta ao estoque, o grupo conserva o histórico e o Intelligence separa o bruto do valor devolvido. O estorno financeiro e a emissão fiscal ficam a cargo dos respectivos sistemas.
+
+![Detalhe das parcelas do pedido agrupado](docs/images/group-ok.png)
 
 ## Assistente em português
 
@@ -76,6 +87,7 @@ Há duas formas de localizar a área. Referências explícitas seguem regras e o
 | `npm run verify`           | TypeScript, build, testes do domínio e Playwright com Chrome local. A CI usa Chromium                          |
 | `npm run access`           | Entrar e sair pelo navegador com os sete perfis em uma base descartável                                        |
 | `npm run bench`            | Carga em loopback com SQLite em memória e conferência de saldos                                                |
+| `npm run contracts`        | Reproduzir o [ensaio de venda e aprovação de compra](docs/homologacao.md) com dados fictícios                  |
 | `npm run connect`          | Testar com a cópia de EDY Connect instalada ao lado deste repositório em servidor isolado                      |
 | `npm run bridges`          | Verificar os formatos a partir das cópias locais de CRM, Help Desk e Enterprise                                |
 | `npm run test:model`       | Verificar três consultas na API com o modelo local e o adaptador treinado                                      |
@@ -84,6 +96,6 @@ Há duas formas de localizar a área. Referências explícitas seguem regras e o
 
 ## Escopo do piloto
 
-A Suite opera localmente com uma organização, um produto por pedido e uma remessa por venda. O Connect e o Flow usam ambientes locais independentes. As pontes com CRM, Enterprise e Help Desk utilizam arquivos. O laboratório simula a integração com o Protheus, e o Fiscal faz conferência interna. Não há homologação da TOTVS, transmissão à SEFAZ ou integração de rastreio com transportadoras.
+A instalação autenticada separa as empresas em arquivos SQLite. Cada venda agrupada admite até 20 parcelas com um produto e uma remessa por parcela. A demonstração aberta usa uma empresa fictícia. Veja o [guia de identidade](docs/identity.md), os [controles de acesso](docs/seguranca.md) e o [ensaio de recuperação](docs/recovery.md). O Connect e o Flow usam ambientes locais independentes. As pontes com CRM, Enterprise e Help Desk utilizam arquivos. O laboratório simula a integração com o Protheus, e o Fiscal faz conferência interna. Não há homologação da TOTVS, transmissão à SEFAZ ou integração de rastreio com transportadoras.
 
-A [arquitetura](docs/arquitetura.md) lista os critérios para o próximo ciclo de segurança, homologação e operação empresarial. As chaves, bases, cópias de segurança, pesos e arquivos de produção audiovisual permanecem fora do Git.
+A [arquitetura](docs/arquitetura.md) lista os critérios para o piloto e os próximos testes de homologação e operação empresarial. As chaves, bases, cópias de segurança, pesos e arquivos de produção audiovisual permanecem fora do Git.

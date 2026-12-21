@@ -11,8 +11,10 @@ flowchart TB
   Pessoa[Operador] --> Portal[Central React]
   Portal -->|HTTP mesma origem| API[Fastify]
   API --> Sessao[Perfil e validação]
-  Sessao -->|Comandos| TX[Transação SQLite]
-  Sessao -->|Consulta| Consulta[Leituras por área]
+  Sessao -->|Empresa autenticada| Banco[Arquivo da empresa]
+  Banco --> TX[Transação SQLite]
+  Sessao --> Identidade[Contadores TOTP na matriz]
+  Banco -->|Consulta| Consulta[Leituras por área]
   TX --> Comercial[Pedidos e clientes]
   TX --> Estoque[Warehouse]
   TX --> Fiscal[Fiscal]
@@ -66,7 +68,7 @@ stateDiagram-v2
   Cancelado --> [*]
 ```
 
-Uma venda tem um SKU nesta versão. O preço do pedido é copiado na criação. O endereço e o saldo pertencem ao produto. O disponível é a diferença entre saldo físico e reservado. O banco restringe o reservado ao intervalo entre zero e o físico. A separação preserva a reserva. O despacho desconta as duas quantidades na mesma transação. Não existe baixa de estoque ao importar uma nota ou gerar uma simulação.
+Um pedido operacional tem um SKU. Uma [venda agrupada](batches.md) reúne de dois a vinte pedidos, com separação, nota, despacho e entrega por parcela. A devolução física após a entrega registra quantidades e valor pelo preço original, recompõe o estoque e preserva o histórico de transporte. O preço do pedido é copiado na criação. O endereço e o saldo pertencem ao produto. O disponível é a diferença entre saldo físico e reservado. O banco restringe o reservado ao intervalo entre zero e o físico. A separação preserva a reserva. O despacho desconta as duas quantidades na mesma transação. Não existe baixa de estoque ao importar uma nota ou gerar uma simulação.
 
 O Fiscal pode associar uma NF-e ao pedido. Uma divergência cria uma tarefa identificada pela nota. O encaminhamento para revisão exige justificativa. O despacho não depende da conferência neste piloto. Esse ponto precisa de uma política explícita por operação antes de uso empresarial.
 
@@ -90,25 +92,25 @@ O envio ao Connect grava a intenção antes da chamada HTTP. Uma falha de comuni
 
 ## Contrato de acesso
 
-A demonstração não exige login e escuta apenas na interface local. O ambiente autenticado recebe uma chave Bearer por pessoa. A interface a mantém em memória até sair ou recarregar. Todos os perfis visualizam o resumo comum da Central, incluindo cliente, cidade e produto. Documentos adicionais e tarefas seguem a área, com fila administrativa reservada. O acesso a dados comuns ainda exige revisão de minimização por empresa e filial para uso com registros reais.
+A demonstração não exige login e escuta apenas na interface local. A instalação autenticada admite [sessões com TOTP e OpenID Connect](identity.md). O servidor vincula cada identidade a um perfil e a uma empresa. A camada de dados abre um arquivo por empresa e verifica o perfil e os metadados de cada banco. Todos os perfis visualizam o resumo comum da Central, incluindo cliente, cidade e produto. Documentos adicionais e tarefas seguem a área, com fila administrativa reservada. O acesso a dados comuns ainda exige revisão de minimização por empresa e filial para uso com registros reais.
 
 O assistente só encaminha uma sugestão de área. A aplicação usa consultas parametrizadas e verifica o perfil. Não executa SQL gerado nem aceita código do modelo. A única escrita manual pelo assistente é uma tarefa revisada e confirmada. As automações de ocorrência e de conferência são regras determinísticas. As [medições](modelo.md) documentam acertos e erros.
 
 ## Caminho de entrega
 
-| Fase                     | Entrega e critério de aceite                                                                                                                         | Situação                                   |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| 1. Contratos             | Estados, perfis, dinheiro, chaves, dados fictícios, recuperação em SQLite                                                                            | Local verificado                           |
-| 2. Operação              | Pedido, reserva, liberação, separação, despacho, incidente e entrega com versões e saldo conferidos                                                  | Local verificado                           |
-| 3. Especialistas         | Laboratório por filial, conferência de XML, atividades e tarefas                                                                                     | Local verificado                           |
-| 4. Ecossistema           | Importadores dos três formatos, resumo dos dois serviços e envio repetível ao Connect                                                                | Formatos locais e serviços de demonstração |
-| 5. Inteligência          | Indicadores, CSV, treinamento LoRA, teste reservado e inferência pela API                                                                            | Medido localmente                          |
-| 6. Interface             | Revisar desktop, celular, zoom, tema, teclado, diálogos, avisos e navegação do pedido                                                                | Ver [evidências](verificacao.md)           |
-| 7. Piloto privado        | Imagem, sete perfis, backup íntegro e reabertura em ambiente isolado                                                                                 | Local verificado                           |
-| 8. Segurança dedicada    | Separar empresas, mapear dados pessoais, SSO, MFA, rotação, TLS, trilha externa, modelo de ameaças e teste de restauração externa                    | Próximo ciclo solicitado                   |
-| 9. Homologação           | Validar contratos em ambiente autorizado de Protheus e Fluig, conferir layouts e aprovações com o responsável fiscal e integrar transportadoras      | Depende de ambientes e escopo de negócio   |
-| 10. Operação empresarial | Múltiplos itens, entregas parciais, devoluções, reconciliação, filas supervisionadas, observabilidade, metas de carga, ensaio de migração e rollback | Planejada                                  |
-| 11. Divulgação           | Vídeo contínuo com telas reais, revisão do autor e decisão de publicação                                                                             | Privada                                    |
+| Fase                     | Entrega e critério de aceite                                                                                                                         | Situação                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 1. Contratos             | Estados, perfis, dinheiro, chaves, dados fictícios, recuperação em SQLite                                                                            | Local verificado                                                             |
+| 2. Operação              | Pedido, reserva, liberação, separação, despacho, incidente e entrega com versões e saldo conferidos                                                  | Local verificado                                                             |
+| 3. Especialistas         | Laboratório por filial, conferência de XML, atividades e tarefas                                                                                     | Local verificado                                                             |
+| 4. Ecossistema           | Importadores dos três formatos, resumo dos dois serviços e envio repetível ao Connect                                                                | Formatos locais e serviços de demonstração                                   |
+| 5. Inteligência          | Indicadores, CSV, treinamento LoRA, teste reservado e inferência pela API                                                                            | Medido localmente                                                            |
+| 6. Interface             | Revisar desktop, celular, zoom, tema, teclado, diálogos, avisos e navegação do pedido                                                                | Ver [evidências](verificacao.md)                                             |
+| 7. Piloto privado        | Imagem, sete perfis, backup íntegro e reabertura em ambiente isolado                                                                                 | Local verificado                                                             |
+| 8. Segurança dedicada    | Separar empresas, mapear dados pessoais, SSO, MFA, rotação, TLS, trilha externa, modelo de ameaças e teste de restauração externa                    | [Controles locais e pendências externas](seguranca.md)                       |
+| 9. Homologação           | Validar contratos em ambiente autorizado de Protheus e Fluig, conferir layouts e aprovações com o responsável fiscal e integrar transportadoras      | [Ensaio offline](homologacao.md) e validação externa pendente                |
+| 10. Operação empresarial | Múltiplos itens, entregas parciais, devoluções, reconciliação, filas supervisionadas, observabilidade, metas de carga, ensaio de migração e rollback | Grupos e monitoramento locais. Faltam metas de produção e migração em escala |
+| 11. Divulgação           | Vídeo contínuo com telas reais, revisão do autor e decisão de publicação                                                                             | Privada                                                                      |
 
 ## Como reproduzir
 

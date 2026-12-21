@@ -2,8 +2,10 @@ import type { DatabaseSync } from "node:sqlite";
 import { parse } from "csv-parse/sync";
 import { z } from "zod";
 import { Problem, type Actor, type Order } from "../shared.ts";
+import { init as initBatches } from "./batches.ts";
 
 export function init(db: DatabaseSync) {
+  initBatches(db);
   db.exec(`CREATE TABLE IF NOT EXISTS bi_feeds(
     source TEXT PRIMARY KEY CHECK(source IN ('enterprise','helpdesk')),version INTEGER NOT NULL,
     at INTEGER NOT NULL,total INTEGER NOT NULL,open INTEGER NOT NULL,critical INTEGER NOT NULL,
@@ -257,8 +259,24 @@ export function read(
       400,
       "Use um período menor para manter a precisão dos valores.",
     );
+  // Somar devoluções separadamente evita multiplicar o bruto de uma parcela.
+  const returned = db
+    .prepare(
+      `
+    SELECT coalesce(sum(r.qty),0) returnedUnits,
+      coalesce(sum(r.qty*o.unitCents),0) returnedCents
+    FROM orders o JOIN batch_returns r ON r.orderId=o.id
+    WHERE o.createdAt>? AND o.createdAt<=? AND o.status='delivered' AND r.at<=?`,
+    )
+    .get(start, now, now) as { returnedUnits: number; returnedCents: number };
+  const physical = {
+    grossCents: totals.cents,
+    ...returned,
+    netCents: totals.cents - returned.returnedCents,
+  };
   return {
     days,
+    physical,
     now,
     start,
     totals,

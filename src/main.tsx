@@ -9,6 +9,9 @@ import React, {
 import { createRoot } from "react-dom/client";
 import {
   Box,
+  Layers3,
+  Activity,
+  ShieldCheck,
   Truck,
   FileCheck2,
   ChartNoAxesCombined,
@@ -39,6 +42,8 @@ import { selectedId } from "./reference";
 import "./style.css";
 const screens = {
   hub: Hub,
+  batches: lazy(() => import("./batches")),
+  ops: lazy(() => import("./ops")),
   lab: lazy(() => import("./lab")),
   sales: lazy(() => import("./sales")),
   wms: lazy(() => import("./wms")),
@@ -48,6 +53,8 @@ const screens = {
 };
 const icons = {
   hub: PanelsTopLeft,
+  batches: Layers3,
+  ops: Activity,
   sales: ReceiptText,
   lab: Blocks,
   wms: Box,
@@ -56,11 +63,19 @@ const icons = {
   bi: ChartNoAxesCombined,
 };
 type Session = { actor: Actor; demo: boolean };
-let token = "";
+let account = "";
+function resetView() {
+  account = "";
+  document.documentElement.style.visibility = "hidden";
+  history.replaceState(null, "", location.pathname);
+  location.reload();
+}
+function notifyTabs() {
+  localStorage.setItem("edy-auth-change", crypto.randomUUID());
+}
 const api: Api = async (path, data, key) => {
-  const headers: Record<string, string> = token
-    ? { Authorization: "Bearer " + token }
-    : {};
+  const headers: Record<string, string> = {};
+  if (account && path !== "/auth/login") headers["X-EDY-Actor"] = account;
   if (data !== undefined) {
     headers["Content-Type"] = "application/json";
     headers["Idempotency-Key"] = key || crypto.randomUUID();
@@ -70,6 +85,10 @@ const api: Api = async (path, data, key) => {
     method: data === undefined ? "GET" : "POST",
     body: JSON.stringify(data),
   });
+  if (response.ok && account)
+    window.dispatchEvent(new Event("session-activity"));
+  if (response.status === 401 && account && path !== "/auth/login")
+    window.dispatchEvent(new Event("expired"));
   const json = await response.json();
   if (!response.ok) throw Error(json.message || "Serviço indisponível.");
   return json;
@@ -99,20 +118,103 @@ function App() {
   const timer = useRef<number>(0);
   const followed = useRef(selectedId());
   const [checking, check] = useState(true);
-  async function login(t: string) {
-    token = t;
+  const [options, configure] = useState({ oidc: false, totp: false }),
+    [busy, wait] = useState(false);
+  async function refresh() {
+    const s = await api<Session>("/session");
+    account = s.actor.id;
+    set(s);
+    fail("");
+  }
+  async function login(form: HTMLFormElement) {
+    const values = new FormData(form);
+    wait(true);
+    fail("");
     try {
-      set(await api<Session>("/session"));
-      fail("");
+      await api("/auth/login", {
+        token: String(values.get("key")).trim(),
+        code: String(values.get("code") || "").trim() || undefined,
+      });
+      notifyTabs();
+      await refresh();
     } catch (e) {
-      token = "";
-      if (t || err(e) !== "Informe uma chave de acesso válida.") fail(err(e));
+      fail(err(e));
     } finally {
-      check(false);
+      wait(false);
+    }
+  }
+  async function logout() {
+    try {
+      await api("/auth/logout", {});
+      notifyTabs();
+      resetView();
+    } catch (e) {
+      notify("Não foi possível encerrar a sessão. Tente novamente.");
     }
   }
   useEffect(() => {
-    void login("");
+    async function inspect() {
+      try {
+        await refresh();
+        if (new URLSearchParams(location.search).get("auth") === "ready") {
+          history.replaceState(null, "", location.pathname);
+          notifyTabs();
+        }
+      } catch {
+        try {
+          configure(
+            await api<{ oidc: boolean; totp: boolean }>("/auth/options"),
+          );
+        } catch {
+          fail(
+            "Serviço indisponível. Atualize a página para tentar novamente.",
+          );
+        }
+        const hint = new URLSearchParams(location.search).get("auth");
+        if (hint) {
+          fail(
+            hint === "denied"
+              ? "A conta corporativa não foi autorizada. Confira seu perfil e o segundo fator."
+              : "Acesso corporativo temporariamente indisponível.",
+          );
+          history.replaceState(null, "", location.pathname);
+        }
+      } finally {
+        check(false);
+      }
+    }
+    void inspect();
+    const changed = (e: StorageEvent) => {
+      if (e.key === "edy-auth-change") resetView();
+    };
+    window.addEventListener("storage", changed);
+    window.addEventListener("expired", resetView);
+    return () => {
+      window.removeEventListener("storage", changed);
+      window.removeEventListener("expired", resetView);
+    };
+  }, []);
+  useEffect(() => {
+    if (!session || session.demo) return;
+    let timeout: number;
+    const activity = () => {
+      window.clearTimeout(timeout);
+      timeout = window.setTimeout(resetView, 15 * 60000 + 1000);
+    };
+    const checkTab = () => {
+      if (document.visibilityState === "visible")
+        void api<Session>("/session").catch(() => {});
+    };
+    activity();
+    window.addEventListener("session-activity", activity);
+    document.addEventListener("visibilitychange", checkTab);
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener("session-activity", activity);
+      document.removeEventListener("visibilitychange", checkTab);
+    };
+  }, [session]);
+  useEffect(() => {
     const handle = (e: HashChangeEvent) => {
       const previous = Number(
         new URLSearchParams(new URL(e.oldURL).hash.split("?")[1]).get("pv"),
@@ -169,14 +271,18 @@ function App() {
         <section>
           <Brand />
           <h1>Acesso à plataforma</h1>
+          {options.oidc && (
+            <a href="/api/auth/start" className="primary authLink">
+              <ShieldCheck />
+              Entrar com conta corporativa
+            </a>
+          )}
           <p>Use a chave individual fornecida pelo administrador.</p>
           <form
             className="stack"
             onSubmit={(e) => {
               e.preventDefault();
-              void login(
-                String(new FormData(e.currentTarget).get("key")).trim(),
-              );
+              void login(e.currentTarget);
             }}
           >
             <label>
@@ -188,7 +294,22 @@ function App() {
                 required
               />
             </label>
-            <button className="primary">Entrar</button>
+            {options.totp && (
+              <label>
+                Código do autenticador
+                <input
+                  name="code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  placeholder="Se solicitado para sua conta"
+                />
+              </label>
+            )}
+            <button className="primary" disabled={busy}>
+              {busy ? "Verificando…" : "Entrar"}
+            </button>
             {problem && <p role="alert">{problem}</p>}
           </form>
         </section>
@@ -236,8 +357,8 @@ function App() {
         </div>
         <nav aria-label="Produtos">
           {[
-            ["Operação", areas.slice(0, 2)],
-            ["Aplicações", areas.slice(2)],
+            ["Operação", areas.slice(0, 3)],
+            ["Aplicações", areas.slice(3)],
           ].map(([title, items]) => (
             <React.Fragment key={String(title)}>
               <small>{String(title)}</small>
@@ -265,8 +386,10 @@ function App() {
           <div className="service">
             <i />
             <div>
-              {demo ? "Demonstração local" : "Ambiente autenticado"}
-              <small>EDY Suite · 0.1</small>
+              {demo
+                ? "Demonstração local"
+                : actor.tenant || "Ambiente autenticado"}
+              <small>EDY Suite · 0.2</small>
             </div>
           </div>
           <button
@@ -278,7 +401,7 @@ function App() {
             <span>Recolher menu</span>
           </button>
           {!demo && (
-            <button aria-label="Sair" onClick={() => location.reload()}>
+            <button aria-label="Sair" onClick={() => void logout()}>
               <LogOut />
               <span>Sair</span>
             </button>

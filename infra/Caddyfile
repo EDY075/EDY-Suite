@@ -1,0 +1,22 @@
+{
+	admin off
+}
+
+https://{$EDY_DOMAIN} {
+	header -Server
+	reverse_proxy suite:3411 {
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+http://127.0.0.1:2021 {
+	bind 127.0.0.1
+	handle /health {
+		reverse_proxy suite:3411 {
+			header_up Host localhost
+		}
+	}
+	handle {
+		respond 404
+	}
+}

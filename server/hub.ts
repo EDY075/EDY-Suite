@@ -12,6 +12,8 @@ import {
   type Actor,
   type Area,
 } from "../shared.ts";
+import { assistantGroups } from "./batches.ts";
+import { totals as operatingTotals } from "./ops.ts";
 import type { localRouter } from "./router.ts";
 const fold = (v: unknown) =>
   String(v).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -126,9 +128,9 @@ export function write(
     if (
       !db
         .prepare(
-          "UPDATE tasks SET done=?,version=version+1 WHERE id=? AND version=? AND done IS NULL AND (area=? OR ?='admin')",
+          "UPDATE tasks SET done=?,version=version+1 WHERE id=? AND version=? AND done IS NULL AND (area=? OR ?='admin' OR (area='batches' AND ? IN ('sales','tms')))",
         )
-        .run(Date.now(), id, version, a.role, a.role).changes
+        .run(Date.now(), id, version, a.role, a.role, a.role).changes
     )
       throw new Problem(409, "Tarefa indisponível. Atualize a fila.");
     return { id };
@@ -161,6 +163,9 @@ export function services() {
 export async function dispatch(db: DatabaseSync, id: number, port: number) {
   const row = db.prepare("SELECT * FROM sales_outbox WHERE orderId=?").get(id)!;
   if (row.job) return { id, job: row.job };
+  db.prepare(
+    "INSERT INTO ops_attempts(orderId,attempts,lastAt) VALUES(?,1,?) ON CONFLICT(orderId) DO UPDATE SET attempts=attempts+1,lastAt=excluded.lastAt",
+  ).run(id, Date.now());
   try {
     if (!(await check("Connect", port)).ok) throw Error();
     const r = await fetch(loop(port, "hooks/vendas"), {
@@ -182,6 +187,10 @@ export async function dispatch(db: DatabaseSync, id: number, port: number) {
     db.prepare(
       "UPDATE sales_outbox SET job=? WHERE orderId=? AND job IS NULL",
     ).run(job, id);
+    db.prepare("UPDATE ops_attempts SET acceptedAt=? WHERE orderId=?").run(
+      Date.now(),
+      id,
+    );
     return { id, job };
   } catch {
     throw new Problem(
@@ -193,6 +202,9 @@ export async function dispatch(db: DatabaseSync, id: number, port: number) {
 const patterns: Partial<
   Record<Area | "connect" | "flow" | "helpdesk", RegExp>
 > = {
+  batches:
+    /\bag[- #]?\d+|agrupad|parcelas?|devolu|devolvid|entregas? parcia(?:l|is)/,
+  ops: /monitoramento|reconcilia|falhas? de acesso|fila de envios?|diverg[êe]ncias? de estoque/,
   lab: /protheus|simula|advpl|mapeamento/,
   fiscal: /nf-?e|nota|fiscal|xml|imposto/,
   tms: /entreg|despach|atraso|transport|rastre|remessa|frete/,
@@ -221,15 +233,18 @@ export async function ask(
   const rule = (Object.keys(patterns) as (keyof typeof patterns)[]).find((k) =>
     patterns[k]!.test(phrase),
   );
-  const explicit = tracking
-    ? "tms"
-    : phrase.includes("enterprise")
-      ? "bi"
-      : phrase.includes("connect")
-        ? "connect"
-        : phrase.includes("flow")
-          ? "flow"
-          : rule || (/\bpv-?\d+/.test(phrase) ? "sales" : undefined);
+  const explicit =
+    rule === "ops" || rule === "batches"
+      ? rule
+      : tracking
+        ? "tms"
+        : phrase.includes("enterprise")
+          ? "bi"
+          : phrase.includes("connect")
+            ? "connect"
+            : phrase.includes("flow")
+              ? "flow"
+              : rule || (/\bpv-?\d+/.test(phrase) ? "sales" : undefined);
   const m = explicit ? null : await model.predict(text);
   const use = !!m && m.confidence >= 0.72;
   const fallback = /prateleira|inventário|depósito/.test(phrase)
@@ -258,7 +273,7 @@ export async function ask(
   const ref = phrase.match(/\b(?:pv|pedido)\s*[-#]?\s*(\d{1,9})\b/)?.[1];
   const sku = phrase.match(/\b[a-z]{2,8}-\d{2,10}\b/)?.[0] || "";
   const facts: string[] = [];
-  const pv = Number(ref || 0);
+  let pv = Number(ref || 0);
   const skuNames = [
     "coletor",
     "leitor",
@@ -278,6 +293,20 @@ export async function ask(
       : undefined;
     facts.push(
       s ? s.name + " · " + s.info : "Conector local desativado neste ambiente.",
+    );
+  } else if (area === "batches") {
+    const groups = assistantGroups(db, phrase, pv);
+    if (groups.length === 1 && !pv) pv = groups[0].pv;
+    facts.push(...groups.map((g) => g.text));
+  } else if (area === "ops") {
+    const s = operatingTotals(db);
+    facts.push(
+      "Envios pendentes · " +
+        s.pending +
+        " · Aceitos pelo Connect · " +
+        s.accepted,
+      "Divergências entre reservas e estoque · " + s.mismatches,
+      "Falhas registradas nas últimas 24 horas · " + s.errors,
     );
   } else if (match === "helpdesk" || phrase.includes("enterprise")) {
     const source = match === "helpdesk" ? "helpdesk" : "enterprise";

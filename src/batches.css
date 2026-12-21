@@ -1,0 +1,162 @@
+.bt-panel {
+  container-type: inline-size;
+}
+.bt-panel .bt-search {
+  width: min(100%, 22rem);
+}
+.bt-border {
+  border-top: 1px solid var(--grid);
+}
+.bt-row,
+.bt-return,
+.bt-totals {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.12rem 1.35rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.bt-row {
+  grid-template-columns: 1.4fr 1fr 1.18fr minmax(9rem, 1.24fr);
+}
+.bt-row .actions {
+  justify-content: flex-end;
+  gap: 0.48rem 0.9rem;
+}
+.bt-row .actions:empty {
+  display: none;
+}
+.bt-row button,
+.bt-dialog button {
+  max-width: 100%;
+}
+.bt-row:hover {
+  background: color-mix(in srgb, var(--panel), var(--accent) 3%);
+}
+.bt-row small,
+.bt-return small {
+  margin-top: 0.15rem;
+}
+.bt-return {
+  grid-template-columns: 1fr 1.8fr auto;
+}
+.bt-return p {
+  white-space: pre-line;
+}
+.bt-state {
+  color: var(--accent);
+  font-weight: 560;
+}
+.bt-state.cancelled {
+  color: var(--danger);
+}
+.bt-state.confirmed,
+.bt-state.reserved,
+.bt-state.picked {
+  color: var(--muted);
+}
+.bt-state.shipped {
+  color: var(--blue);
+}
+.bt-totals {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.75rem), 1fr));
+  align-items: start;
+}
+.bt-totals b {
+  font-size: 1.28rem;
+  letter-spacing: -0.025em;
+  display: block;
+  margin: 0.2rem 0;
+}
+.bt-totals > div:last-child b {
+  color: var(--accent);
+}
+.bt-panel .empty {
+  display: grid;
+  gap: 0.55rem;
+  justify-items: center;
+}
+.bt-panel .empty svg {
+  color: var(--muted);
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.bt-dialog {
+  width: min(43rem, 96vw);
+  overflow-wrap: anywhere;
+}
+.bt-dialog .inner {
+  container-type: inline-size;
+}
+.bt-fields,
+.bt-draft {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: 1fr 1fr;
+}
+.bt-draft {
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  align-items: end;
+  border-top: 1px solid var(--grid);
+  padding-top: 0.9rem;
+}
+.bt-draft > .between {
+  grid-column: 1/-1;
+  font-size: 0.82rem;
+}
+.bt-draft > .between button {
+  min-height: 1.8rem;
+}
+.bt-draft select {
+  width: 100%;
+}
+.bt-preview {
+  display: grid;
+  gap: 0.5rem;
+  background: var(--bg);
+  border-radius: 7px;
+  padding: 1rem;
+}
+.bt-confirm {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.bt-confirm input {
+  accent-color: var(--accent);
+  width: 1rem;
+  height: 1rem;
+  min-height: 1rem;
+  flex-shrink: 0;
+}
+@container (max-width:47rem) {
+  .bt-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1rem;
+  }
+  .bt-row .actions {
+    justify-content: start;
+  }
+  .bt-return {
+    grid-template-columns: 1fr;
+  }
+}
+@container (max-width:29rem) {
+  .bt-fields,
+  .bt-draft {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bt-row {
+    align-items: start;
+    gap: 0.85rem;
+  }
+  .bt-row > .actions {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:20rem) {
+  .bt-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

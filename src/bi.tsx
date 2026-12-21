@@ -46,7 +46,14 @@ function exportCsv(s: Summary) {
     ["Grupo", "Indicador", "Quantidade", "Valor em centavos"],
     ["Período", "Início " + new Date(s.start).toISOString()],
     ["Período", "Fim " + new Date(s.now).toISOString()],
-    ["Pedidos", "Sem cancelamentos", t.orders, t.cents],
+    ["Pedidos", "Bruto sem cancelamentos", t.orders, s.physical.grossCents],
+    [
+      "Pedidos",
+      "Devoluções físicas em unidades",
+      s.physical.returnedUnits,
+      s.physical.returnedCents,
+    ],
+    ["Pedidos", "Líquido físico", "", s.physical.netCents],
     ...s.timeline.map((b) => [
       "Até",
       new Date(b.end).toISOString(),
@@ -409,7 +416,7 @@ export default function Intelligence({
                 Pedidos válidos
               </span>
               <strong>{fmt.format(t.orders)}</strong>
-              <small>{money(t.cents)} em pedidos</small>
+              <small>Sem cancelamentos</small>
             </button>
             <button onClick={() => navigate("wms")}>
               <span>
@@ -425,7 +432,10 @@ export default function Intelligence({
                 Em trânsito
               </span>
               <strong>{fmt.format(t.shipped)}</strong>
-              <small>{t.delivered} entregues no grupo</small>
+              <small>
+                {fmt.format(t.delivered)}{" "}
+                {t.delivered === 1 ? "pedido entregue" : "pedidos entregues"}
+              </small>
             </button>
             <button onClick={() => navigate("fiscal")}>
               <span>
@@ -436,6 +446,37 @@ export default function Intelligence({
               <small>{t.notes} notas registradas</small>
             </button>
           </div>
+          <section
+            className="panel pad bi-physical"
+            aria-label="Valores dos pedidos"
+          >
+            <dl>
+              <div>
+                <dt>Valor bruto</dt>
+                <dd>{money(data.physical.grossCents)}</dd>
+              </div>
+              <div>
+                <dt>
+                  Valor devolvido · {fmt.format(data.physical.returnedUnits)}{" "}
+                  un.
+                </dt>
+                <dd>{money(data.physical.returnedCents)}</dd>
+              </div>
+              <div>
+                <dt>Líquido físico</dt>
+                <dd>{money(data.physical.netCents)}</dd>
+              </div>
+            </dl>
+            <div className="between">
+              <p>
+                O líquido desconta as devoluções dos pedidos criados no período.
+                O retorno físico não confirma estorno financeiro.
+              </p>
+              <button className="link" onClick={() => navigate("batches")}>
+                Ver pedidos agrupados
+              </button>
+            </div>
+          </section>
           <div className="bi-grid">
             <Trend key={days} data={data} />
             <section className="panel pad bi-stages">
@@ -505,8 +546,8 @@ export default function Intelligence({
             </section>
           </div>
           <p className="bi-caption">
-            O período considera a criação dos pedidos e o registro das notas. O
-            valor dos pedidos exclui cancelamentos.
+            O período considera a criação dos pedidos e o registro das notas. A
+            série de pedidos mostra o valor bruto sem cancelamentos.
           </p>
           <section className="panel pad bi-external">
             <h2>Últimas importações</h2>

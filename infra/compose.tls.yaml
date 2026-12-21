@@ -1,0 +1,53 @@
+name: edy-suite-private
+services:
+  suite:
+    ports: !reset []
+    networks:
+      default:
+        ipv4_address: 172.29.186.3
+    environment:
+      EDY_EDGE_IP: "172.29.186.2"
+      EDY_SANDBOX: "0"
+      EDY_ORIGIN: "https://${EDY_DOMAIN:?Informe o domínio autorizado sem protocolo nem caminho}"
+      EDY_ENFORCE_MFA: "1"
+    restart: unless-stopped
+  edge:
+    networks:
+      default:
+        ipv4_address: 172.29.186.2
+    image: caddy:2-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f
+    restart: unless-stopped
+    depends_on:
+      suite:
+        condition: service_healthy
+    environment:
+      EDY_DOMAIN: "${EDY_DOMAIN}"
+    ports:
+      - "80:80"
+      - "443:443"
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - edge_data:/data
+      - edge_config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2021/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 2s
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.186.0/28
+volumes:
+  edge_data:
+  edge_config:
+secrets:
+  users:
+    file: ${EDY_PRIVATE_USERS_FILE:?Forneça as identidades privadas habilitadas para MFA}

@@ -1,0 +1,43 @@
+services:
+  vault:
+    image: node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+    user: "${SUITE_UID:-1000}:1000"
+    init: true
+    depends_on:
+      suite:
+        condition: service_healthy
+    working_dir: /srv
+    command: ["node", "scripts/vault.mjs", "--watch"]
+    restart: unless-stopped
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      EDY_DATA_DIR: /source
+      EDY_VAULT_DIR: /backup
+      EDY_VAULT_KEY_FILE: /run/secrets/vault_key
+      EDY_VAULT_SCRATCH: /work
+      EDY_VAULT_INTERVAL_MIN: "${EDY_VAULT_INTERVAL_MIN:-360}"
+    secrets: [vault_key]
+    volumes:
+      - suite_store:/source:ro
+      - ./scripts/vault.mjs:/srv/scripts/vault.mjs:ro
+      - ./infra/vault-core.mjs:/srv/infra/vault-core.mjs:ro
+      - type: bind
+        source: ${EDY_VAULT_DIR:?Informe o diretório montado do cofre}
+        target: /backup
+        bind:
+          create_host_path: false
+    tmpfs:
+      - "/work:mode=0700,uid=${SUITE_UID:-1000},size=${EDY_VAULT_TMP_SIZE:-512m}"
+    healthcheck:
+      test: ["CMD", "node", "scripts/vault.mjs", "--check"]
+      interval: 2m
+      timeout: 30s
+      start_period: 5m
+      start_interval: 10s
+      retries: 2
+secrets:
+  vault_key:
+    file: ${EDY_VAULT_KEY_FILE:?Informe o arquivo de chave do cofre}

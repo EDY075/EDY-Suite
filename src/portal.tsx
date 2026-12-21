@@ -486,10 +486,24 @@ export function Assistant({
             <small>Consultas sugeridas</small>
             {[
               "Onde está o PV-00001?",
-              "Quais produtos têm saldo em estoque?",
-              "Quais notas precisam de conferência?",
-              "Como estão as entregas?",
-              "O que está em rota para Fortaleza?",
+              ...(allowed(actor.role, "wms")
+                ? ["Quais produtos têm saldo em estoque?"]
+                : []),
+              ...(allowed(actor.role, "fiscal")
+                ? ["Quais notas precisam de conferência?"]
+                : []),
+              ...(allowed(actor.role, "tms")
+                ? [
+                    "Como estão as entregas?",
+                    "O que está em rota para Fortaleza?",
+                  ]
+                : []),
+              ...(allowed(actor.role, "batches")
+                ? ["Quais grupos têm entrega parcial?"]
+                : []),
+              ...(allowed(actor.role, "ops")
+                ? ["Como está a fila de envios?"]
+                : []),
             ].map((q) => (
               <button key={q} className="between btn" onClick={() => search(q)}>
                 {q}

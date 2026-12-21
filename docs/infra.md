@@ -12,15 +12,15 @@ docker compose ps
 
 Abra [a instalação autenticada](http://127.0.0.1:3411) e use a chave individual correspondente ao perfil em `secrets/users.json`. O script cria o arquivo com sete registros fictícios apenas na primeira execução. As chaves ficam em texto simples no computador. Restrinja a pasta ao proprietário, inclusive pelas permissões do Windows. O Git e o contexto da imagem ignoram as credenciais.
 
-| Perfil                       | Acesso                                                           |
-| ---------------------------- | ---------------------------------------------------------------- |
-| admin                        | Todas as áreas                                                   |
-| viewer                       | Leitura dos pedidos, Warehouse, Logística, Fiscal e Intelligence |
-| sales, lab, fiscal, wms, tms | Central e respectivo módulo                                      |
+| Perfil                       | Acesso                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| admin                        | Todas as áreas                                                            |
+| viewer                       | Leitura dos pedidos e grupos, Warehouse, Logística, Fiscal e Intelligence |
+| sales, lab, fiscal, wms, tms | Central e respectivo módulo. Vendas e Logística também acessam grupos     |
 
-O arquivo admite múltiplas pessoas do mesmo perfil. Cada uma precisa de `id` e `token` únicos. Gere o token individual com 32 bytes aleatórios em base64url. A aplicação carrega as chaves na inicialização. Para aplicar uma troca de chaves, use `npm run stack:stop` e `npm run stack:up`. Se o editor substituir o arquivo inteiro e a montagem continuar apontando para a versão antiga, recrie o contêiner pelo Compose preservando o volume.
+O arquivo admite múltiplas pessoas do mesmo perfil. Cada conta local precisa de `id` e `token` únicos. O campo opcional `tenant` designa a empresa. Confira os [controles e a migração](seguranca.md). Gere o token individual com 32 bytes aleatórios em base64url. A aplicação carrega as chaves na inicialização. Para aplicar uma troca de chaves, use `npm run stack:stop` e `npm run stack:up`. Se o editor substituir o arquivo inteiro e a montagem continuar apontando para a versão antiga, recrie o contêiner pelo Compose preservando o volume.
 
-O serviço confere o SQLite em `GET /health`. O script de inicialização também espera HTTP 401 de `GET /api/session` sem credencial. O Compose limita a porta à interface local. A aplicação roda como usuário sem privilégios com sistema de arquivos somente leitura, exceto o volume de dados. O processo usa HTTP local e chaves individuais. Ainda faltam uma identidade corporativa, MFA, TLS e gestão de segredos para uso empresarial.
+O serviço confere o SQLite em `GET /health`. O script de inicialização também espera HTTP 401 de `GET /api/session` sem credencial. O Compose limita a porta à interface local. A aplicação roda como usuário sem privilégios com sistema de arquivos somente leitura, exceto o volume de dados. O processo usa HTTP local e chaves individuais. Para um ambiente privado, configure a [identidade](identity.md), a custódia de segredos, o [proxy HTTPS e o cofre](recovery.md).
 
 | Instalação            | Início                                        | Banco                        | Finalidade                          |
 | --------------------- | --------------------------------------------- | ---------------------------- | ----------------------------------- |
@@ -44,7 +44,9 @@ A API de backup de `node:sqlite` lê o banco em modo de leitura e inclui as tran
 
 Para ensaiar a restauração, copie o backup para uma pasta de dados vazia em instalação separada da mesma versão. No perfil `sandbox`, use `data/suite.db`, defina `EDY_SANDBOX=1`, configure chaves de teste isoladas por `EDY_USERS` e escolha outra porta em `PORT`. Para o perfil `private`, mantenha `EDY_SANDBOX` desativado. No perfil `demo`, use `data/demo.db` e `npm run demo`. Confira o login, os pedidos, os saldos e as tarefas antes de planejar a substituição de um banco. Preserve o original e seus arquivos auxiliares.
 
-Essas cópias não incluem credenciais e permanecem sem criptografia no computador. Agendamento, retenção, envio externo e testes periódicos de recuperação ainda dependem da infraestrutura de operação.
+Essas cópias não incluem credenciais e permanecem sem criptografia no computador. O backup simples recusa múltiplas empresas. Nesse caso use o [cofre cifrado](recovery.md) com o diretório de armazenamento externo montado. Valide a retenção e agende ensaios de recuperação.
+
+A base principal conserva o cadastro dos arquivos de empresas já abertos. A falta de uma dessas bases bloqueia a retomada e a geração de um novo lote. Veja a [sequência de atualização](seguranca.md).
 
 ## Verificação contínua
 

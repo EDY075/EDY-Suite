@@ -34,7 +34,17 @@ const go = async (a) => {
   await p.waitForTimeout(200);
 };
 try {
-  for (const a of ["hub", "sales", "lab", "wms", "tms", "fiscal", "bi"]) {
+  for (const a of [
+    "hub",
+    "sales",
+    "lab",
+    "wms",
+    "tms",
+    "fiscal",
+    "bi",
+    "batches",
+    "ops",
+  ]) {
     await go(a);
     await snap(a);
   }
@@ -190,10 +200,53 @@ async function matrix() {
     await p.setViewportSize({ width: 1440, height: 900 });
   }
 
-  for (const a of ["hub", "sales", "lab", "wms", "tms", "fiscal", "bi"]) {
+  for (const a of [
+    "hub",
+    "sales",
+    "lab",
+    "wms",
+    "tms",
+    "fiscal",
+    "bi",
+    "batches",
+    "ops",
+  ]) {
     await go(a);
     await scan(a);
   }
+  await go("batches");
+  await click("Abrir grupo");
+  await click("Registrar devolução");
+  await scan("returns");
+  await p.locator("dialog textarea").fill("Recebido sem avarias");
+  await p.getByLabel("Conferi os produtos recebidos").check();
+  await click("Confirmar devolução");
+  await p.locator("dialog[open]").waitFor({ state: "hidden" });
+  await snap("return-ok");
+  await click("Voltar aos grupos");
+  await click("Novo grupo");
+  await scan("group-edit");
+  const modal = p.locator("dialog[open]");
+  await modal.getByLabel("Cliente", { exact: true }).fill("Rede de Teste");
+  await modal.getByLabel("Cidade", { exact: true }).fill("Juiz de Fora");
+  for (const index of [1, 2]) {
+    await modal.getByLabel("Produto " + index).selectOption(String(index));
+    await modal.getByLabel("Unidades " + index).fill(String(index + 1));
+  }
+  await click("Criar grupo");
+  await p.locator("dialog[open]").waitFor({ state: "hidden" });
+  await p.getByText("Rede de Teste", { exact: false }).first().waitFor();
+  await snap("group-ok");
+  await go("ops");
+  await p.getByLabel("Filtrar atividade por área").selectOption("batches");
+  await p.getByText("Devolução", { exact: true }).waitFor();
+  await snap("ops-ok");
+  const exported = p.waitForEvent("download");
+  await click("Exportar página");
+  assert.ok((await exported).suggestedFilename().endsWith(".json"));
+  await click("Fila de envio");
+  await p.getByText("Nenhum envio registrado.").waitFor();
+  await click("Eventos de acesso");
   await go("hub");
   await click("Alternar tema");
   await snap("light");

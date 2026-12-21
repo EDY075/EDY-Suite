@@ -1,0 +1,9 @@
+#include "tlpp-core.th"
+
+// Conferência didática de uma parcela do contrato edy.lab.v1.
+User Function EDYLAB() As Logical
+    Local nQty   := 4 As Numeric
+    Local nUnit  := 37500 As Numeric
+    Local nTotal := 150000 As Numeric
+
+Return (nQty * nUnit == nTotal)
