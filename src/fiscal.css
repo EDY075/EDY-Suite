@@ -1,0 +1,101 @@
+.fiscal-log .fiscal-divergent,
+.fiscal-alert {
+  color: var(--warn);
+}
+.fiscal-log .fiscal-escalated {
+  color: var(--blue);
+}
+.fiscal-log .fiscal-checked,
+.fiscal-ok {
+  color: var(--accent);
+}
+.fiscal-log .fiscal-pending {
+  color: var(--text);
+}
+.fiscal-log td:nth-child(5),
+.fiscal-summary {
+  font-variant-numeric: tabular-nums;
+}
+.fiscal-log td:nth-child(2) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 10rem;
+  max-width: 20rem;
+}
+.fiscal-foot,
+.fiscal-dialog small {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.fiscal-dialog {
+  width: min(42rem, calc(100% - 1.5rem));
+  overflow-wrap: anywhere;
+}
+.fiscal-dialog .inner,
+.fiscal-summary,
+.fiscal-event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.fiscal-dialog input,
+.fiscal-dialog textarea {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.fiscal-dialog input[type="file"] {
+  height: auto;
+  white-space: normal;
+}
+.fiscal-dialog .fiscal-link {
+  align-items: end;
+}
+.fiscal-link label {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.fiscal-summary .tablebox {
+  max-height: 15rem;
+}
+.fiscal-summary .between,
+.fiscal-log .between {
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.fiscal-dialog .btn,
+.fiscal-dialog .primary {
+  white-space: normal;
+  height: auto;
+  min-height: 2.5rem;
+}
+.fiscal-event {
+  border-top: 1px solid var(--line);
+  padding: 0.9rem 0;
+  gap: 0.3rem;
+}
+.fiscal-alert,
+.fiscal-ok,
+.fiscal-error {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  border-left: 3px solid currentColor;
+  padding: 0.55rem 0.85rem;
+}
+.fiscal-alert ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1rem;
+}
+.fiscal-error {
+  color: var(--danger);
+}
+@media (max-width: 520px) {
+  .fiscal-dialog .actions > * {
+    flex: 1 1 100%;
+  }
+  .fiscal-log .filters > * {
+    width: 100%;
+    min-width: 0;
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "n": 90,
+  "correct": 71,
+  "accuracy": 0.7888888888888889,
+  "by_area": {
+    "sales": {
+      "n": 10,
+      "correct": 5
+    },
+    "wms": {
+      "n": 10,
+      "correct": 9
+    },
+    "tms": {
+      "n": 10,
+      "correct": 10
+    },
+    "fiscal": {
+      "n": 10,
+      "correct": 9
+    },
+    "lab": {
+      "n": 10,
+      "correct": 8
+    },
+    "bi": {
+      "n": 10,
+      "correct": 7
+    },
+    "connect": {
+      "n": 10,
+      "correct": 6
+    },
+    "flow": {
+      "n": 10,
+      "correct": 8
+    },
+    "helpdesk": {
+      "n": 10,
+      "correct": 9
+    }
+  },
+  "errors": [
+    {
+      "text": "Mostra PV-00108 com seus itens.",
+      "area": "sales",
+      "prediction": "wms"
+    },
+    {
+      "text": "Dá para desfazer a venda que acabei de lançar?",
+      "area": "sales",
+      "prediction": "lab"
+    },
+    {
+      "text": "Clientes que vieram da planilha",
+      "area": "sales",
+      "prediction": "lab"
+    },
+    {
+      "text": "Me abre os detalhes do PV-00004.",
+      "area": "sales",
+      "prediction": "lab"
+    },
+    {
+      "text": "Nova venda de leitores para o Grupo Leste",
+      "area": "sales",
+      "prediction": "lab"
+    },
+    {
+      "text": "Quero pegar os itens do pedido 343.",
+      "area": "wms",
+      "prediction": "sales"
+    },
+    {
+      "text": "Consulta os itens faturados na nota 375.",
+      "area": "fiscal",
+      "prediction": "bi"
+    },
+    {
+      "text": "O teste de integração Protheus está pronto?",
+      "area": "lab",
+      "prediction": "connect"
+    },
+    {
+      "text": "Como faço para mapear outro SKU?",
+      "area": "lab",
+      "prediction": "wms"
+    },
+    {
+      "text": "Melhores clientes em volume de vendas",
+      "area": "bi",
+      "prediction": "sales"
+    },
+    {
+      "text": "Preciso de uma visão consolidada do negócio.",
+      "area": "bi",
+      "prediction": "sales"
+    },
+    {
+      "text": "Faturamento bruto dos pedidos do dia",
+      "area": "bi",
+      "prediction": "sales"
+    },
+    {
+      "text": "Qual endpoint recebeu o último pedido?",
+      "area": "connect",
+      "prediction": "sales"
+    },
+    {
+      "text": "Status do job de vendas de hoje",
+      "area": "connect",
+      "prediction": "sales"
+    },
+    {
+      "text": "Histórico da comunicação entre o CRM e o ERP",
+      "area": "connect",
+      "prediction": "sales"
+    },
+    {
+      "text": "O evento de criação de pedido foi enviado?",
+      "area": "connect",
+      "prediction": "lab"
+    },
+    {
+      "text": "Quem rejeitou minha compra de materiais?",
+      "area": "flow",
+      "prediction": "wms"
+    },
+    {
+      "text": "O financeiro já aprovou a despesa?",
+      "area": "flow",
+      "prediction": "wms"
+    },
+    {
+      "text": "Quais tickets vão vencer hoje?",
+      "area": "helpdesk",
+      "prediction": "lab"
+    }
+  ]
+}

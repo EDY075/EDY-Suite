@@ -1,0 +1,229 @@
+.lg-panel {
+  container-type: inline-size;
+}
+.lg-panel .filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.lg-panel .filters select {
+  width: auto;
+  max-width: 100%;
+}
+.lg-tab {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 10px 7px;
+  border-bottom: 2px solid transparent;
+}
+.lg-tab[aria-pressed="true"],
+.lg-tab:hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.lg-search {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-left: auto;
+  min-width: 0;
+  flex: 0 1 215px;
+}
+.lg-search svg {
+  position: absolute;
+  left: 10px;
+  width: 16px;
+  pointer-events: none;
+  color: var(--muted);
+}
+.lg-search input {
+  padding-left: 34px;
+  width: 100%;
+  min-width: 0;
+}
+.lg-row {
+  display: grid;
+  grid-template-columns: 1.35fr 1.25fr 0.9fr 1fr 1.15fr;
+  align-items: center;
+  gap: 16px;
+  padding: 17px 21px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.lg-route {
+  grid-template-columns: 1.3fr 1fr 1fr 1fr 1.3fr;
+}
+.lg-row:hover {
+  background: var(--soft);
+}
+.lg-row > div,
+.lg-modal,
+.lg-row .link {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lg-row .link {
+  white-space: normal;
+  text-align: left;
+}
+.lg-row .actions,
+.lg-modal .actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.lg-row small,
+.lg-track small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.lg-stage {
+  font-weight: 600;
+  color: var(--accent);
+}
+.lg-stage.confirmed,
+.lg-stage.late,
+.lg-row .lg-alert {
+  color: var(--warn);
+}
+.lg-stage.reserved,
+.lg-stage.shipped {
+  color: var(--blue);
+}
+.lg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.lg-foot span {
+  margin-right: auto;
+}
+.lg-modal {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 0;
+  width: min(450px, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+}
+.lg-modal::backdrop {
+  background: #06182480;
+}
+.lg-modal header,
+.lg-modal .inner {
+  padding: 20px;
+}
+.lg-modal header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.lg-modal header button {
+  padding: 4px;
+  color: inherit;
+}
+.lg-modal fieldset,
+.lg-modal label,
+.lg-modal form {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.lg-modal label {
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.lg-modal :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.lg-modal textarea {
+  resize: vertical;
+}
+.lg-modal p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: 14px;
+}
+.lg-modal [role="alert"] {
+  color: var(--danger);
+}
+.lg-track {
+  margin: 0;
+  padding: 0 0 0 20px;
+  border-left: 1px solid var(--line);
+}
+.lg-track li::marker {
+  color: var(--accent);
+}
+.lg-track li + li {
+  margin-top: 18px;
+}
+.lg-track p {
+  white-space: pre-wrap;
+}
+@container (max-width:820px) {
+  .lg-row {
+    grid-template-columns: 1.1fr 1fr 0.8fr;
+    gap: 12px;
+  }
+  .lg-row .actions {
+    grid-column: 2/-1;
+  }
+  .lg-search {
+    flex-grow: 1;
+  }
+}
+@container (max-width:550px) {
+  .lg-row {
+    grid-template-columns: 1fr 1fr;
+    padding: 14px;
+  }
+  .lg-row > div:last-child {
+    grid-column: 1/-1;
+  }
+  .lg-row .actions {
+    justify-content: flex-start;
+  }
+  .lg-row .actions:empty {
+    display: none;
+  }
+  .lg-tab {
+    font-size: 13px;
+    padding: 7px 0;
+  }
+  .lg-panel .filters {
+    gap: 8px;
+  }
+  .lg-search {
+    flex-basis: 100%;
+  }
+  .lg-foot {
+    padding: 10px;
+    gap: 6px;
+  }
+}

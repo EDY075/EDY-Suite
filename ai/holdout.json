@@ -1,0 +1,110 @@
+{
+  "sales": [
+    "Mostra PV-00108 com seus itens.",
+    "O que vendi pra essa conta?",
+    "Em qual município fica o cliente do último pedido?",
+    "Dá para desfazer a venda que acabei de lançar?",
+    "Clientes que vieram da planilha",
+    "Me abre os detalhes do PV-00004.",
+    "Importação do meu CRM para a base comercial",
+    "Como lançar os pedidos do balcão?",
+    "Pedidos aguardando confirmação do vendedor",
+    "Nova venda de leitores para o Grupo Leste"
+  ],
+  "wms": [
+    "O armazém consegue atender cinco terminais?",
+    "Preciso de ajuda para achar um coletor na prateleira.",
+    "Qual o saldo livre do COL-100?",
+    "Lista as últimas saídas de estoque da balança.",
+    "Desfazer a reserva de uma venda",
+    "Quero pegar os itens do pedido 343.",
+    "Tem alguma separação bloqueada?",
+    "Mostra se o depósito tem espaço.",
+    "Posso reservar mais 20 unidades?",
+    "A conferência de inventário terminou?"
+  ],
+  "tms": [
+    "O que está em rota para Fortaleza?",
+    "Preciso programar o despacho da tarde.",
+    "Qual é a previsão dessa remessa?",
+    "Consigo monitorar o transporte em tempo real?",
+    "Sabe se a entrega foi feita ontem ou hoje?",
+    "O trânsito está atrasando a viagem.",
+    "Dá para trocar a transportadora da venda 217?",
+    "Foi a portaria que recebeu o pacote?",
+    "A encomenda do meu cliente sumiu na estrada.",
+    "Identificador para rastrear o envio do PV-00012"
+  ],
+  "fiscal": [
+    "Chegou nota com 100 em vez de 96.",
+    "Os XMLs desta semana estão validados?",
+    "Verifica se essa NF já entrou.",
+    "Consegue procurar nota usando a chave?",
+    "Consulta os itens faturados na nota 375.",
+    "Por que o fiscal abriu uma pendência?",
+    "Faltou registrar o documento tributário.",
+    "Tem duplicata de nota no sistema?",
+    "Checar CNPJ de quem emitiu a nota",
+    "Como eu abro uma NF-e em arquivo?"
+  ],
+  "lab": [
+    "O teste de integração Protheus está pronto?",
+    "Preciso relacionar o código de cliente de outra filial.",
+    "Explica a rotina de exemplo em AdvPL.",
+    "Simula esse pedido sem gravar no ERP.",
+    "Teve alguma divergência na simulação da loja?",
+    "Gostaria do JSON para testar no Lab.",
+    "Como faço para mapear outro SKU?",
+    "Esse mapeamento vale para qual empresa?",
+    "Localizar o protocolo SIM-LAB-000823",
+    "Onde altero a tradução dos campos de SC6?"
+  ],
+  "bi": [
+    "Qual foi a receita total de ontem?",
+    "Indicadores de vendas acumuladas",
+    "Melhores clientes em volume de vendas",
+    "Mostre a evolução do resultado de cada unidade.",
+    "Preciso de uma visão consolidada do negócio.",
+    "Tem um gráfico por região?",
+    "Resumo da operação no BI",
+    "O ticket médio diminuiu?",
+    "Quais áreas superaram a meta?",
+    "Faturamento bruto dos pedidos do dia"
+  ],
+  "connect": [
+    "O ERP recebeu os dados sincronizados?",
+    "Qual endpoint recebeu o último pedido?",
+    "O webhook repetido disparou outra execução?",
+    "Uma das integrações está fora do ar.",
+    "Que mensagens precisam ser processadas de novo?",
+    "Status do job de vendas de hoje",
+    "Por que o Connect mostra falha?",
+    "Histórico da comunicação entre o CRM e o ERP",
+    "O evento de criação de pedido foi enviado?",
+    "Tá dando erro 500 na API."
+  ],
+  "flow": [
+    "Quem rejeitou minha compra de materiais?",
+    "Abre a requisição número dez.",
+    "Tem processo aguardando assinatura?",
+    "O financeiro já aprovou a despesa?",
+    "Como vejo o andamento no Flow?",
+    "Autorizações que dependem de mim",
+    "Essa compra exige a aprovação de mais alguém?",
+    "O pedido de compra já chegou para o gestor?",
+    "Tem mais solicitações para avaliar?",
+    "Pra quem vai a próxima etapa do workflow?"
+  ],
+  "helpdesk": [
+    "O chamado HD-175 ainda está aberto?",
+    "Quais tickets vão vencer hoje?",
+    "Quero avisar o suporte sobre uma tela travada.",
+    "Meu login bloqueou de novo.",
+    "A TI já resolveu o problema da impressora?",
+    "Quem vai atender a fila de suporte?",
+    "Quanto tempo resta no SLA?",
+    "Existe algum caso crítico no atendimento?",
+    "Consegue transferir o chamado para outra pessoa?",
+    "Histórico de incidentes atendidos pelo técnico"
+  ]
+}

@@ -1,0 +1,17 @@
+node_modules/
+.cache/
+data/
+dist/
+.env*
+*.db*
+*.log
+*.tsbuildinfo
+*.pem
+*.key
+secrets/
+artifacts/
+brag-output*/
+ai/adapter/
+__pycache__/
+*.safetensors
+*.pyc

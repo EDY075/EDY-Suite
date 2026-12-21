@@ -1,0 +1,3 @@
+adapter/
+__pycache__/
+*.safetensors

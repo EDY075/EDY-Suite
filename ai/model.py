@@ -1,0 +1,204 @@
+"""Roteador de intenções da EDY Suite. Execução local e sem rede."""
+import json
+import math
+import os
+from pathlib import Path
+import random
+import sys
+import time
+import unicodedata
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / ".cache"
+HERE = ROOT / "ai"
+BASE = CACHE / "qwen"
+ADAPTER = HERE / "adapter"
+os.environ.update(HF_HOME=str(CACHE / "ai-hf"), HF_HUB_OFFLINE="1",
+                  HF_HUB_DISABLE_TELEMETRY="1", TOKENIZERS_PARALLELISM="false")
+sys.stdout.reconfigure(encoding="utf-8")
+sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer, set_seed
+from peft import LoraConfig, PeftModel, get_peft_model
+
+AREAS = ("sales", "wms", "tms", "fiscal", "lab", "bi", "connect", "flow", "helpdesk")
+SEED = 741
+EPOCHS = 5
+BATCH = 16
+MAX_LEN = 64
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+DTYPE = torch.bfloat16 if DEVICE == "cuda" else torch.float32
+REVISION = "7ae557604adf67be50417f59c2c2f167def9a775"
+
+
+def log(message):
+    print(message, file=sys.stderr, flush=True)
+
+
+def load_dataset(name):
+    data = json.loads((HERE / (name + ".json")).read_text(encoding="utf-8"))
+    if set(data) != set(AREAS):
+        raise ValueError("Áreas inválidas")
+    return [(s, i) for i, label in enumerate(AREAS) for s in data[label]]
+
+
+def training_data():
+    prefixes = ("Como faço para ", "Quero ", "Preciso ", "Onde posso ", "Você consegue ")
+    prompts = load_dataset("prompts")
+    variants = load_dataset("variations")
+    return prompts + variants + [
+        (("Abrir " if i % 2 else "Onde fica ") + text, label)
+        for i, (text, label) in enumerate(variants) if not text.endswith(("?", "."))
+    ] + [
+        (prefixes[i % len(prefixes)] + text + "?", label)
+        for i, (text, label) in enumerate(prompts)
+    ] + [
+        (unicodedata.normalize("NFD", text.lower()).encode("ascii", "ignore").decode() + " agora", label)
+        for text, label in prompts + variants
+    ]
+
+
+def load(training):
+    set_seed(SEED)
+    tokenizer = AutoTokenizer.from_pretrained(BASE, local_files_only=True)
+    tokenizer.padding_side = "right"
+    model = AutoModelForSequenceClassification.from_pretrained(
+        BASE, num_labels=len(AREAS), dtype=DTYPE, local_files_only=True,
+        pad_token_id=tokenizer.pad_token_id, use_cache=False,
+    )
+    if training:
+        config = LoraConfig(task_type="SEQ_CLS", r=8, lora_alpha=16, lora_dropout=0.05,
+                            target_modules=["q_proj", "v_proj"], modules_to_save=["score"])
+        model = get_peft_model(model, config)
+        for param in model.parameters():
+            if param.requires_grad:
+                param.data = param.data.float()
+    else:
+        meta = json.loads((ADAPTER / "areas.json").read_text(encoding="utf-8"))
+        if meta != {"areas": list(AREAS), "revision": REVISION}:
+            raise ValueError("Adaptador incompatível.")
+        model = PeftModel.from_pretrained(model, str(ADAPTER), local_files_only=True)
+    return model.to(DEVICE), tokenizer
+
+
+def encode(tokenizer, texts):
+    # A última posição válida, igual em todas as frases, concentra a classificação.
+    tokens = tokenizer(texts, truncation=True, max_length=MAX_LEN - 1,
+                       add_special_tokens=False, return_attention_mask=False)["input_ids"]
+    ids = [row + [tokenizer.eos_token_id] for row in tokens]
+    return tokenizer.pad({"input_ids": ids}, padding=True, return_tensors="pt").to(DEVICE)
+
+
+def logits(model, tokenizer, texts):
+    with torch.autocast(device_type=DEVICE, dtype=DTYPE, enabled=DEVICE == "cuda"):
+        return model(**encode(tokenizer, texts)).logits.float()
+
+
+def train(model, tokenizer):
+    if ADAPTER.exists():
+        raise FileExistsError("Guarde o adaptador anterior antes de treinar.")
+    data = training_data()
+    params = [p for p in model.parameters() if p.requires_grad]
+    log(f"{sum(p.numel() for p in params)} parâmetros treináveis em {DEVICE}")
+    model.train()
+    optim = torch.optim.AdamW(params, lr=0.00035, weight_decay=0.01)
+    rng = random.Random(SEED)
+    total_steps = EPOCHS * math.ceil(len(data) / BATCH)
+    step = 0
+    started = time.monotonic()
+    history = []
+    for epoch in range(EPOCHS):
+        rng.shuffle(data)
+        losses = []
+        for start in range(0, len(data), BATCH):
+            step += 1
+            texts, targets = zip(*data[start:start+BATCH])
+            optim.param_groups[0]["lr"] = 0.00035 * min(step / 10, 1.0, (total_steps-step+1)/45)
+            optim.zero_grad(set_to_none=True)
+            scores = logits(model, tokenizer, list(texts))
+            loss = torch.nn.functional.cross_entropy(scores, torch.tensor(targets, device=DEVICE))
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(params, 1.0, error_if_nonfinite=True)
+            optim.step()
+            losses.append(loss.item() * len(texts))
+            if step % 10 == 1:
+                log(f"Passo {step}/{total_steps} | perda {loss.item():.4f}")
+        history.append(round(sum(losses) / len(data), 5))
+        log(f"Época {epoch+1} | perda média {history[-1]}")
+    model.save_pretrained(ADAPTER, safe_serialization=True, save_embedding_layers=False)
+    write_json(ADAPTER / "areas.json", {"areas": AREAS, "revision": REVISION})
+    write_json(HERE / "training.json", {
+        "seed": SEED, "revision": REVISION, "labels": AREAS,
+        "training_rows": len(data), "unique_prompts": len(load_dataset("prompts")) + len(load_dataset("variations")),
+        "loss_by_epoch": history, "steps": total_steps,
+        "trainable_params": sum(p.numel() for p in params),
+        "device": torch.cuda.get_device_name() if DEVICE == "cuda" else DEVICE,
+        "seconds": round(time.monotonic() - started, 2),
+    })
+
+
+def write_json(path, obj):
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+@torch.inference_mode()
+def measure(model, tokenizer, dataset, filename):
+    model.eval()
+    holdout = load_dataset(dataset)
+    trained = {" ".join(s.casefold().split()) for s, _ in training_data()}
+    test = {" ".join(s.casefold().split()) for s, _ in holdout}
+    if dataset == "holdout":
+        trained.update(" ".join(s.casefold().split()) for s, _ in load_dataset("validation"))
+    if len(test) != len(holdout) or test & trained:
+        raise ValueError("Sobreposição de exemplos")
+    correct = 0
+    errors = []
+    by_area = {name: {"n": 0, "correct": 0} for name in AREAS}
+    for start in range(0, len(holdout), BATCH):
+        batch = holdout[start:start+BATCH]
+        scores = logits(model, tokenizer, [s for s, _ in batch])
+        for (s, expected), pred in zip(batch, scores.argmax(1).tolist()):
+            area = AREAS[expected]
+            by_area[area]["n"] += 1
+            if pred == expected:
+                correct += 1
+                by_area[area]["correct"] += 1
+            else:
+                errors.append({"text": s, "area": area, "prediction": AREAS[pred]})
+    result = {"n": len(holdout), "correct": correct, "accuracy": correct / len(holdout),
+              "by_area": by_area, "errors": errors}
+    write_json(HERE / filename, result)
+    log(f"Acertos {correct}/{len(holdout)}")
+
+
+@torch.inference_mode()
+def evaluate(model, tokenizer):
+    measure(model, tokenizer, "validation", "validation-result.json")
+    measure(model, tokenizer, "holdout", "evaluation.json")
+
+
+@torch.inference_mode()
+def serve(model, tokenizer):
+    model.eval()
+    for line in sys.stdin:
+        try:
+            req = json.loads(line)
+            if not isinstance(req, dict) or type(req.get("id")) is not int:
+                raise ValueError("Identificador inválido")
+            text = req.get("text")
+            if not isinstance(text, str) or not text.strip() or len(text) > 4096:
+                raise ValueError("Consulta inválida")
+            scores = logits(model, tokenizer, [text.strip()])
+            confidence, pred = scores.softmax(1).max(1)
+            print(json.dumps({"id": req["id"], "area": AREAS[pred.item()],
+                              "confidence": round(confidence.item(), 6)}, allow_nan=False), flush=True)
+        except ValueError:
+            log("Consulta descartada.")
+
+
+if __name__ == "__main__":
+    commands = {"train": train, "evaluate": evaluate, "serve": serve}
+    if len(sys.argv) != 2 or sys.argv[1] not in commands:
+        sys.exit("Uso: model.py train | evaluate | serve")
+    commands[sys.argv[1]](*load(sys.argv[1] == "train"))

@@ -1,0 +1,38 @@
+{
+  "sales": [
+    "vendas", "pedidos", "cliente", "CRM", "Enterprise", "oportunidades", "propostas", "cotação", "PEDIDO COMERCIAL", "PV-07651", "representante comercial", "pedidos confirmados", "clientes da filial", "negociação", "pedido cancelado",
+    "Qual cliente fez esse pedido?", "A venda foi confirmada?", "Quais são as encomendas do cliente Silva?", "Que empresa está no PV-09871?", "Cadê os pedidos novos?", "O pedido 471 foi de quanto?", "Tem orçamento de venda em aberto?", "O dinheiro entrou no Enterprise?", "Esse cliente é do Rio?", "A venda é de quantas unidades?", "Quanto ficou o pedido de hoje?", "Ontem a loja fez pedido?", "Quem fechou a venda?", "Quero as ordens de venda por cliente.", "Preciso do email do cliente."
+  ],
+  "wms": [
+    "estoque", "Warehouse", "WMS", "inventário físico", "saldo disponível", "produto", "SKU", "separação", "picking", "reserva", "peças disponíveis", "galpão", "armazém", "saldo dos produtos", "endereçamento",
+    "Em que rua ficam as balanças?", "A gente tem caixas em estoque?", "As unidades estão reservadas?", "Quanto de material restou?", "Qual é o saldo do produto?", "Quantos faltam separar?", "Onde fica guardado o produto?", "Tem mercadoria suficiente?", "Cadê a separação?", "Os operadores já separaram os produtos?", "Quais itens estão no limite?", "Os produtos estão em qual posição?", "Já pegaram as peças no armazém?", "Quantos itens restam na prateleira?", "Quanto sobrou no galpão?"
+  ],
+  "tms": [
+    "entrega", "carga", "rastreio", "transportadora", "TMS", "fretes", "logística", "expedição", "trânsito", "transporte", "remessas", "atrasos", "histórico da entrega", "despacho", "pedido enviado",
+    "Meu pedido já chegou?", "Quem vai entregar?", "Saiu para entrega?", "Foi despachado ontem?", "Há quanto tempo está na estrada?", "O pedido atrasou?", "Por onde anda esse caminhão?", "Cadê o código de rastreamento?", "Qual o prazo de entrega?", "Onde está o veículo?", "As entregas estão no prazo?", "Quem assinou o recebimento?", "Já deu saída no transporte?", "Quando o destinatário recebe a mercadoria?", "A carga já está no caminho?"
+  ],
+  "fiscal": [
+    "Fiscal", "DANFE", "NF-e", "XML", "tributação", "impostos", "documentos fiscais", "nota", "chave de acesso", "NF", "conferência das notas", "NFe", "notas divergentes", "imposto da nota", "emitente",
+    "Qual o valor da NF?", "Essa nota existe?", "Qual a chave de acesso?", "O XML está correto?", "Que nota chegou hoje?", "Tem nota sem pedido?", "A nota está batendo?", "O XML tem erros?", "Por que houve divergência fiscal?", "Cadê a NF de ontem?", "Qual a nota de entrada?", "Os impostos estão certos?", "O emitente é quem?", "A nota confere com a compra?", "Quais notas passaram?"
+  ],
+  "lab": [
+    "Protheus", "Lab", "simulação", "código de loja", "TOTVS", "ADVPL", "mapeamentos", "laboratório", "SC5", "SC6", "simulador", "recibos", "SIM-LAB-000782", "de-para", "códigos da filial",
+    "O teste do Protheus deu certo?", "O que tem de errado no mapeamento?", "O produto já foi mapeado?", "Tem código para a filial?", "Qual o resultado da simulação?", "Onde está o exemplo AdvPL?", "Posso simular este pedido?", "O recibo ficou pronto?", "Tem campo sem mapear?", "Que código da loja usar?", "O que foi testado no Lab?", "Simulou na filial certa?", "Tem um exemplo no ambiente TOTVS?", "Como seria a carga de teste?", "Existe correspondência de campos?"
+  ],
+  "bi": [
+    "BI", "Intelligence", "estatísticas", "números do mês", "receita", "faturamento", "dashboard", "KPIs", "métricas", "relatórios", "indicadores", "resumo gerencial", "ranking", "resultados", "gráficos",
+    "Como fomos hoje?", "Quais produtos saem mais?", "O faturamento está crescendo?", "Tem relatório para a diretoria?", "Quem mais vende?", "Existe um gráfico por mês?", "Como estão os resultados?", "Qual a nossa receita?", "Quais indicadores caíram?", "Como anda a operação?", "Tem comparativo entre os períodos?", "Quanto vendemos na semana?", "Quanto é o ticket médio?", "As vendas subiram?", "Como vai o desempenho?"
+  ],
+  "connect": [
+    "Connect", "integrações", "conector", "jobs", "webhooks", "reprocessamento", "API", "fila de integração", "eventos", "sincronização", "mensagem duplicada", "logs", "endpoint", "erros da integração", "retentativas",
+    "Será que o Connect caiu?", "A API está online?", "A comunicação falhou?", "O job completou?", "Que erros voltaram da integração?", "Qual conector falhou?", "O ERP está integrado?", "Chegou algo no webhook?", "Houve duplicidade de evento?", "Os dados estão sincronizados?", "Quantos eventos ficaram na fila?", "O processamento travou?", "Esse conector ainda funciona?", "O pedido foi transmitido para outro sistema?", "Dá para repetir o evento?"
+  ],
+  "flow": [
+    "Flow", "aprovação", "alçada", "aprovações", "requisição", "solicitações", "processo de compras", "gestor", "workflow", "compras internas", "pedido de compra", "aprovador", "decisão", "autorização de compra", "fluxo",
+    "Quem vai aprovar isso?", "O que aguarda meu aceite?", "Por que a compra foi recusada?", "Qual é o nível do aprovador?", "Já deram o ok na requisição?", "Minha compra foi autorizada?", "Minha solicitação avançou?", "O gestor ainda precisa decidir?", "Quais processos estão parados?", "O que está pendente com o diretor?", "A alçada mudou?", "Qual solicitação chegou?", "Qual etapa o processo está?", "Quem recebeu a requisição?", "A compra já foi aprovada?"
+  ],
+  "helpdesk": [
+    "suporte", "chamados", "ticket", "Help Desk", "SLA", "atendimento", "TI", "HD-00009", "problemas de acesso", "equipe de suporte", "falhas de login", "tickets críticos", "suporte técnico", "atendimentos pendentes", "central de ajuda",
+    "Por que não consigo entrar?", "O problema foi resolvido?", "Quem cuida dos chamados?", "Esse ticket já fechou?", "O chamado está atrasado?", "O técnico respondeu?", "Preciso de ajuda com a senha.", "Qual chamado é o mais antigo?", "Como falar com o atendimento?", "Estão atendendo a minha solicitação técnica?", "Dá para abrir ticket?", "Tem chamado urgente?", "O atendimento está demorando?", "Quem está de plantão no suporte?", "Qual o prazo do SLA?"
+  ]
+}

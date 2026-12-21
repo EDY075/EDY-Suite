@@ -1,0 +1,110 @@
+{
+  "sales": [
+    "Tem algum pedido em nome de Aurora?",
+    "O que o cliente comprou no PV-00005?",
+    "Já fechamos aquela venda?",
+    "Quem é o comprador do pedido 93?",
+    "Me leva pra tela do CRM, por favor.",
+    "O comercial cadastrou a empresa ontem, onde ela fica?",
+    "Qual foi o valor acertado no pedido do Pátio Sul?",
+    "Como registrar uma venda no Enterprise?",
+    "PV-00009",
+    "Listar oportunidades ainda sem proposta"
+  ],
+  "wms": [
+    "Dá pra separar mais quatro coletores?",
+    "Onde estão guardados os leitores LEI-200?",
+    "Sobrou alguma bobina no estoque?",
+    "Quais pedidos já têm mercadoria reservada?",
+    "O produto está em qual corredor do depósito?",
+    "Consigo tirar a reserva do PV-00005?",
+    "O que falta separar para a Horizonte?",
+    "Me mostra o histórico de entradas e saídas do armazém.",
+    "Minha equipe de picking tem trabalho hoje?",
+    "Saldo físico da impressora térmica"
+  ],
+  "tms": [
+    "O motorista já saiu com a carga?",
+    "Em que dia a transportadora chega a Campinas?",
+    "Cadê meu rastreamento?",
+    "A remessa ficou parada na estrada.",
+    "Preciso reportar um atraso de rota.",
+    "Quem recebeu a encomenda do PV-00011?",
+    "Pedidos que ainda estão a caminho",
+    "Essa caixa já foi despachada?",
+    "Quando o cliente vai receber o pedido?",
+    "Anexei a prova de entrega, onde vejo?"
+  ],
+  "fiscal": [
+    "A fatura veio diferente, a NF bate com a compra?",
+    "Existe alguma nota vinculada ao PV-00002?",
+    "Onde fica o DANFE?",
+    "Procuro um XML que chegou com o total errado.",
+    "Quantas notas ainda estão sem conferência?",
+    "O emissor informou outra série na NF-e.",
+    "Qual documento fiscal tem problema?",
+    "Olha se a chave da NFe está certa.",
+    "A quantidade da nota está divergente?",
+    "O fiscal já liberou essa entrada?"
+  ],
+  "lab": [
+    "Como ficaria o código do comprador na filial 02?",
+    "É possível experimentar um pedido fictício no Protheus?",
+    "Recibo SIM-LAB-000001",
+    "Qual cadastro ficou sem correspondência no mapeamento?",
+    "O código de loja precisa de um de-para.",
+    "Onde encontro o fonte ADVPL dessa rotina?",
+    "Quero uma prévia antes de integrar ao Protheus.",
+    "A simulação concluiu com erro?",
+    "Tem algum campo da SC5 faltando?",
+    "Menu de testes do Lab"
+  ],
+  "bi": [
+    "Que cidade mais vendeu neste trimestre?",
+    "Quanto faturamos desde segunda?",
+    "Preciso dos números para a reunião de diretoria.",
+    "Resumo dos resultados gerais",
+    "Tem um painel com os principais KPIs?",
+    "Quero comparar o ticket médio mês a mês.",
+    "Qual a curva de receita semanal?",
+    "Desempenho geral das áreas em um gráfico",
+    "Onde está o relatório de indicadores?",
+    "Entrar na parte de inteligência de negócios"
+  ],
+  "connect": [
+    "A integração com a loja parou?",
+    "Quais requisições da API voltaram com erro?",
+    "Tem mensagem presa na fila?",
+    "O webhook do PV-00001 chegou duas vezes.",
+    "Quero tentar processar o evento de novo.",
+    "Mostra o estado dos conectores.",
+    "O Connect está disponível agora?",
+    "Os dois sistemas já sincronizaram?",
+    "Existe algum job travado?",
+    "Quantas tentativas de envio falharam na integração?"
+  ],
+  "flow": [
+    "Cadê o pedido que meu gerente tem que aprovar?",
+    "O diretor já autorizou a aquisição?",
+    "Que requisições estão na minha mesa?",
+    "Abrir os processos que esperam por mim",
+    "Qual é o próximo passo no workflow?",
+    "Status da compra que solicitei ontem",
+    "Me leva ao EDY Flow.",
+    "A alçada é da diretoria ou do coordenador?",
+    "Minha solicitação já passou pelo gestor?",
+    "Qual aprovação está pendente faz mais tempo?"
+  ],
+  "helpdesk": [
+    "Quem está cuidando do ticket HD-341?",
+    "O suporte respondeu?",
+    "Estou sem acesso, como falar com a TI?",
+    "Quantos chamados de alta prioridade temos?",
+    "SLA perto de estourar",
+    "O sistema está dando erro e preciso de um técnico.",
+    "Chamados recebidos na segunda",
+    "Minha demanda no helpdesk foi resolvida?",
+    "Quais atendimentos ainda não foram atribuídos?",
+    "Quero reportar um problema para a equipe de suporte."
+  ]
+}

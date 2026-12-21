@@ -1,0 +1,28 @@
+{
+  "seed": 741,
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "labels": [
+    "sales",
+    "wms",
+    "tms",
+    "fiscal",
+    "lab",
+    "bi",
+    "connect",
+    "flow",
+    "helpdesk"
+  ],
+  "training_rows": 1215,
+  "unique_prompts": 450,
+  "loss_by_epoch": [
+    3.26166,
+    1.35102,
+    0.24128,
+    0.0568,
+    0.0193
+  ],
+  "steps": 380,
+  "trainable_params": 548736,
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "seconds": 44.01
+}

@@ -1,0 +1,89 @@
+# EDY Suite
+
+**Do pedido à entrega** · Demonstração local em português brasileiro · Versão 0.1.0
+
+Uma distribuidora vendeu quatro coletores. O cliente quer saber se a carga já saiu. Na Central, o atendente acompanha o pedido, confere o despacho e identifica quem precisa agir quando há uma ocorrência.
+
+![Central com o pedido PV-00001 em trânsito, rastreio e tarefas](docs/images/hub-ok.png)
+
+[Arquitetura e próximos marcos](docs/arquitetura.md) · [API](docs/contracts.md) · [Operação e backup](docs/infra.md) · [Modelo e métricas](docs/modelo.md) · [Testes e desempenho](docs/validacao-api.md) · [Interface](docs/verificacao.md) · [Demonstração guiada](docs/video.md)
+
+## Rodar localmente
+
+Instale o Node.js 24 com npm. Na raiz do repositório, execute os comandos abaixo.
+
+```sh
+npm ci
+npm run build
+npm run demo
+```
+
+Abra a [Central](http://127.0.0.1:3410/#hub). A primeira inicialização cria uma base fictícia persistente na pasta `data`. A demonstração permite alterações sem login e deve permanecer local. Para testar permissões individuais, use `npm run stack:up` e consulte o [guia do ambiente autenticado](docs/infra.md).
+
+## Acompanhar os quatro coletores
+
+1. Na Central, escolha **PV-00001 · Horizonte Distribuição**. Em Pedidos, confira as quatro unidades de COL-100, a R$ 375,00 cada.
+2. Em **Protheus Lab**, use **Preparar** e **Simular pedido**. Abra o recibo para consultar o mapeamento de cliente e produto.
+3. No **Warehouse**, reserve o pedido. A quantidade disponível cai de 92 para 88. As 92 unidades ainda estão no armazém. Confirme a separação.
+4. Em **Fiscal**, abra **Importar XML**, selecione **Usar exemplo**, analise o arquivo, registre a nota 4123 e confirme a conferência.
+5. Na **Logística**, despache o pedido com uma transportadora, um código de rastreio único e o prazo. A quantidade física cai para 88. Registre uma ocorrência e confira a tarefa criada na Central.
+6. Pressione **Ctrl K** e pergunte “Onde está o PV-00001?”. Registre o comprovante de entrega em Logística e repita a consulta. O status muda para entregue.
+
+O percurso pressupõe uma base recém-inicializada. Se o pedido já tiver avançado, use outro confirmado ou crie uma venda. O XML de exemplo corresponde ao PV-00001.
+
+## Como as áreas trabalham juntas
+
+```mermaid
+flowchart LR
+  CRM[CRM] -->|CSV| Venda[Pedidos]
+  Venda -->|Simulação| Lab[Protheus Lab]
+  Venda -->|Envio local| Connect[Connect]
+  Venda --> WMS[Warehouse]
+  Venda --> Fiscal[Fiscal]
+  WMS --> TMS[Logística]
+  Fiscal & TMS -->|Exceções| Central[Central e tarefas]
+  Flow[Flow] -->|Resumo| Central
+  Venda & WMS & Fiscal & TMS --> BI[Intelligence]
+  Enterprise[Enterprise] -->|CSV| BI
+  Help[Help Desk] -->|JSON| BI
+  Central --> Assistente[Assistente local]
+```
+
+| Área                                       | O que experimentar                                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| [Pedidos](docs/images/sales.png)           | Importar empresas do CRM, calcular o total, criar um pedido, enviar ao Connect local e repetir o envio sem criar outra execução |
+| [Protheus Lab](docs/lab.md)                | Mapear cliente, loja e produto por empresa e filial. Examinar o recibo imutável, JSON e exemplo AdvPL                           |
+| [Warehouse e Logística](docs/logistica.md) | Receber, reservar, liberar, separar, despachar, registrar incidentes e comprovar entregas                                       |
+| [Fiscal](docs/fiscal.md)                   | Conferir itens, quantidade e valor em XML. Identificar divergências e encaminhar revisões                                       |
+| [Intelligence](docs/bi.md)                 | Filtrar por período, alternar volume e valor, carregar vendas do Enterprise e chamados do Help Desk e exportar o resumo         |
+| [Central](docs/arquitetura.md)             | Manter o pedido selecionado ao mudar de área, abrir tarefas, consultar o Connect e acompanhar pendências do Flow                |
+
+![Intelligence com indicadores, série de pedidos, ocupação do estoque e conferência fiscal](docs/images/bi-ok.png)
+
+## Assistente em português
+
+Na demonstração, pergunte “O que está em rota para Fortaleza?”. O assistente consulta as remessas e mostra o pedido da cidade, o rastreio e a previsão de entrega. Use **Preparar tarefa** para revisar o texto e a área antes da confirmação.
+
+![Pergunta roteada pelo adaptador local para Logística](docs/images/llm.png)
+
+Há duas formas de localizar a área. Referências explícitas seguem regras e o classificador local pode encaminhar perguntas em linguagem natural. A API controla as permissões, os filtros e a criação das tarefas. A base Qwen2.5 de 0,5 bilhão de parâmetros recebeu um ajuste LoRA para nove áreas. O modelo sozinho classificou corretamente 71 de 90 perguntas sintéticas reservadas. Consulte [dados, reprodução e limitações](docs/modelo.md). Sem pesos, a aplicação continua com busca por regras.
+
+## Verificar a entrega
+
+| Comando                    | Finalidade                                                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `npm run journey`          | Executar pelo terminal uma venda completa até a entrega em base temporária, com conferência da nota e rastreio |
+| `npm run verify`           | TypeScript, build, testes do domínio e Playwright com Chrome local. A CI usa Chromium                          |
+| `npm run access`           | Entrar e sair pelo navegador com os sete perfis em uma base descartável                                        |
+| `npm run bench`            | Carga em loopback com SQLite em memória e conferência de saldos                                                |
+| `npm run connect`          | Testar com a cópia de EDY Connect instalada ao lado deste repositório em servidor isolado                      |
+| `npm run bridges`          | Verificar os formatos a partir das cópias locais de CRM, Help Desk e Enterprise                                |
+| `npm run test:model`       | Verificar três consultas na API com o modelo local e o adaptador treinado                                      |
+| `npm run backup -- --demo` | Gravar uma cópia consistente da demonstração e conferir a integridade                                          |
+| `npm run stack:up`         | Construir e iniciar o ambiente autenticado no Docker                                                           |
+
+## Escopo do piloto
+
+A Suite opera localmente com uma organização, um produto por pedido e uma remessa por venda. O Connect e o Flow usam ambientes locais independentes. As pontes com CRM, Enterprise e Help Desk utilizam arquivos. O laboratório simula a integração com o Protheus, e o Fiscal faz conferência interna. Não há homologação da TOTVS, transmissão à SEFAZ ou integração de rastreio com transportadoras.
+
+A [arquitetura](docs/arquitetura.md) lista os critérios para o próximo ciclo de segurança, homologação e operação empresarial. As chaves, bases, cópias de segurança, pesos e arquivos de produção audiovisual permanecem fora do Git.

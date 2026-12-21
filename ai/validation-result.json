@@ -1,0 +1,110 @@
+{
+  "n": 90,
+  "correct": 77,
+  "accuracy": 0.8555555555555555,
+  "by_area": {
+    "sales": {
+      "n": 10,
+      "correct": 9
+    },
+    "wms": {
+      "n": 10,
+      "correct": 6
+    },
+    "tms": {
+      "n": 10,
+      "correct": 7
+    },
+    "fiscal": {
+      "n": 10,
+      "correct": 10
+    },
+    "lab": {
+      "n": 10,
+      "correct": 9
+    },
+    "bi": {
+      "n": 10,
+      "correct": 10
+    },
+    "connect": {
+      "n": 10,
+      "correct": 8
+    },
+    "flow": {
+      "n": 10,
+      "correct": 8
+    },
+    "helpdesk": {
+      "n": 10,
+      "correct": 10
+    }
+  },
+  "errors": [
+    {
+      "text": "Qual foi o valor acertado no pedido do Pátio Sul?",
+      "area": "sales",
+      "prediction": "lab"
+    },
+    {
+      "text": "Dá pra separar mais quatro coletores?",
+      "area": "wms",
+      "prediction": "connect"
+    },
+    {
+      "text": "Onde estão guardados os leitores LEI-200?",
+      "area": "wms",
+      "prediction": "lab"
+    },
+    {
+      "text": "O que falta separar para a Horizonte?",
+      "area": "wms",
+      "prediction": "lab"
+    },
+    {
+      "text": "Saldo físico da impressora térmica",
+      "area": "wms",
+      "prediction": "lab"
+    },
+    {
+      "text": "Quem recebeu a encomenda do PV-00011?",
+      "area": "tms",
+      "prediction": "sales"
+    },
+    {
+      "text": "Pedidos que ainda estão a caminho",
+      "area": "tms",
+      "prediction": "sales"
+    },
+    {
+      "text": "Quando o cliente vai receber o pedido?",
+      "area": "tms",
+      "prediction": "sales"
+    },
+    {
+      "text": "Como ficaria o código do comprador na filial 02?",
+      "area": "lab",
+      "prediction": "sales"
+    },
+    {
+      "text": "A integração com a loja parou?",
+      "area": "connect",
+      "prediction": "lab"
+    },
+    {
+      "text": "Quais requisições da API voltaram com erro?",
+      "area": "connect",
+      "prediction": "flow"
+    },
+    {
+      "text": "Me leva ao EDY Flow.",
+      "area": "flow",
+      "prediction": "lab"
+    },
+    {
+      "text": "A alçada é da diretoria ou do coordenador?",
+      "area": "flow",
+      "prediction": "bi"
+    }
+  ]
+}
