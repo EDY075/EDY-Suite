@@ -69,7 +69,8 @@ export function Hub({
   const [d, set] = useState<Summary>(),
     [id, select] = useState(selectedId),
     [error, fail] = useState(""),
-    [links, link] = useState<Service[]>([]),
+    [links, link] = useState<Service[] | "loading" | "error">("loading"),
+    [attempt, retry] = useState(0),
     [done, filter] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -89,15 +90,18 @@ export function Hub({
   }, [tick, id, api, done]);
   useEffect(() => {
     let alive = true;
+    link("loading");
     api<Service[]>("/hub/services")
       .then((v) => {
         if (alive) link(v);
       })
-      .catch(() => link([]));
+      .catch(() => {
+        if (alive) link("error");
+      });
     return () => {
       alive = false;
     };
-  }, [tick, api]);
+  }, [tick, api, attempt]);
   const can = (v: Area) => allowed(actor.role, v);
   if (!d)
     return error ? (
@@ -343,28 +347,47 @@ export function Hub({
         </section>
         <section className="panel">
           <h2 className="pad">Integrações</h2>
-          {links.map((l) => (
-            <div key={l.name} className="taskLine">
-              <div>
-                <b>{l.name}</b>
-                {l.ok && <span className="online">Online</span>}
-                <small>{l.info}</small>
-              </div>
-              {l.ok ? (
-                <a
-                  aria-label={"Abrir " + l.name + " em outra aba"}
-                  className="tag"
-                  href={"http://127.0.0.1:" + l.port}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Abrir
-                </a>
-              ) : (
-                <small>Offline</small>
-              )}
+          {links === "loading" ? (
+            <p className="pad" role="status">
+              Consultando serviços locais…
+            </p>
+          ) : links === "error" ? (
+            <div className="pad stack">
+              <p role="alert">Não foi possível consultar os serviços locais.</p>
+              <button className="btn" onClick={() => retry((n) => n + 1)}>
+                Tentar novamente
+              </button>
             </div>
-          ))}
+          ) : links.length === 0 ? (
+            <p className="pad" role="status">
+              {can("sales") || can("bi")
+                ? "Nenhum serviço local disponível neste ambiente."
+                : "Conectores disponíveis para a administração."}
+            </p>
+          ) : (
+            links.map((l) => (
+              <div key={l.name} className="taskLine">
+                <div>
+                  <b>{l.name}</b>
+                  {l.ok && <span className="online">Online</span>}
+                  <small>{l.info}</small>
+                </div>
+                {l.ok ? (
+                  <a
+                    aria-label={"Abrir " + l.name + " em outra aba"}
+                    className="tag"
+                    href={"http://127.0.0.1:" + l.port}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Abrir
+                  </a>
+                ) : (
+                  <small>Offline</small>
+                )}
+              </div>
+            ))
+          )}
           {(
             [
               ["CRM", "sales", "Empresas · CSV", "crm"],
@@ -395,9 +418,6 @@ export function Hub({
                   </span>
                 </button>
               ),
-          )}
-          {!links.length && !can("sales") && !can("bi") && (
-            <p className="pad">Conectores disponíveis para a administração.</p>
           )}
         </section>
       </div>
