@@ -4,6 +4,10 @@
 
 [**Guia da candidata 1.0**](docs/entrega-v1.md) · [Arquitetura](docs/arquitetura-v1.md) · [Assistente](docs/assistente-v1.md) · [Controles](docs/controles-v1.md) · [Experimentar a demonstração](https://edy-suite.pages.dev/)
 
+[**Assistir à demonstração · 1 min**](https://raw.githubusercontent.com/EDY075/EDY-Suite/main/docs/images/edy-suite.mp4)
+
+**Tecnologias** · React 19 · TypeScript · Vite · Node.js 24 · SQLite · Angular · PO UI
+
 Uma compra de R$ 7.200 foi aprovada. O ERP gravou o documento, mas a conexão caiu antes da confirmação. Repetir a operação vai gerar uma segunda compra?
 
 Em **Flow e EAI**, acompanhe as duas aprovações e reproduza a falha. Ao recuperar o envio, confira o número do recibo e as tentativas no histórico. Em **Simulações**, teste esse caso e outros nove em bases descartáveis.
@@ -38,6 +42,13 @@ Os 13 painéis da candidata usam uma base SQLite de exemplo dentro da aba. Use s
 | ![Névoa](docs/images/map-light.png) | ![Ardósia](docs/images/map-slate.png) |
 
 ## Rodar localmente
+
+[Baixe o código em ZIP](https://github.com/EDY075/EDY-Suite/archive/refs/heads/main.zip) e extraia a pasta ou clone o repositório pelo terminal.
+
+```sh
+git clone https://github.com/EDY075/EDY-Suite.git
+cd EDY-Suite
+```
 
 Instale o Node.js 24 atualizado, com npm. Na raiz do repositório, execute os comandos abaixo.
 
