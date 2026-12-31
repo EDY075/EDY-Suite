@@ -204,6 +204,9 @@ try {
   await click("Ver mensagens EAI");
   await click("Simular indisponibilidade");
   await p.locator(".fx article").getByText("Destino indisponível").waitFor();
+  const queue = p.getByLabel("Exibir na fila");
+  await queue.selectOption("recovery");
+  await p.locator(".fx article").getByText("Destino indisponível").waitFor();
   await scan("falha");
   await p.setViewportSize({ width: 390, height: 844 });
   await click("Perder confirmação");
@@ -222,7 +225,10 @@ try {
   await scan("seguranca");
   await go("exchange");
   await click("Mensagens EAI");
+  await queue.selectOption("recovery");
   await click("Recuperar envio");
+  await waitText("Nenhum envio para recuperar.");
+  await queue.selectOption("all");
   await p.locator(".fx article").getByText("Confirmada").waitFor();
   assert.equal(await p.locator(".fx article small").innerText(), receipt);
   assert.match(await p.locator(".fx article").innerText(), /Tentativas 3/);

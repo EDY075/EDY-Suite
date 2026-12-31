@@ -33,6 +33,24 @@ function setup() {
     },
   };
 }
+test("Triagem EAI respeita o perfil e não reenvia mensagens", () => {
+  const lab = setup();
+  try {
+    const ask = (actor: Actor) => plan(lab.db, actor, "Diagnóstico da fila EAI", true)!;
+    lab.db.exec("DELETE FROM exchange_destination; DELETE FROM exchange_queue");
+    assert.match(ask(admin).answer, /Sem mensagens/);
+    const put = lab.db.prepare("INSERT INTO exchange_queue(company,branch,ref,payload,state,at) VALUES('01','01',?,'{}',?,1)");
+    for (const state of ["confirmed", "queued", "offline", "unknown"]) put.run(state, state);
+    const result = ask(admin);
+    assert.equal(result.action, undefined);
+    assert.match(result.answer, /3 pendente/);
+    assert.equal(result.evidence?.items.length, 3);
+    assert.match(result.evidence!.items[0], /recibo/);
+    assert.equal(ask(viewer).evidence, undefined);
+    assert.equal(ask(warehouse).evidence, undefined);
+    assert.deepEqual(ask(admin), result);
+  } finally { lab.close(); }
+});
 test("Avaliação de recuperação de documentação em 14 consultas e 3 recusas", () => {
   const lab = setup();
   try {

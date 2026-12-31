@@ -51,6 +51,19 @@
   line-height: 1.6;
   margin: 0.5rem 0;
 }
+.fxQueue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.8rem var(--space);
+  border-bottom: 1px solid var(--line);
+}
+.fxQueue select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.75rem;
+}
 .fx .stack {
   gap: 0.9rem;
 }

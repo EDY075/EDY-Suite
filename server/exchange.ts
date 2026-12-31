@@ -89,8 +89,9 @@ export function read(
   query: Record<string, string>,
 ) {
   if (route !== "board") throw new Problem(404, "Consulta desconhecida.");
-  const { page } = z
+  const { page, queue } = z
     .strictObject({
+      queue: z.enum(["all", "pending", "recovery"]).default("all"),
       page: z.coerce.number().int().min(0).max(1000000).default(0),
     })
     .parse(query);
@@ -130,11 +131,18 @@ export function read(
         orderId: number;
         cents: number;
       }[]);
+  const queueFilter = {
+    all: "",
+    pending: "WHERE q.state <> 'confirmed'",
+    recovery: "WHERE q.state IN ('offline','unknown')",
+  }[queue];
   const rows = !dispatch
     ? []
     : (db
         .prepare(
-          "SELECT q.*,d.receipt FROM exchange_queue q LEFT JOIN exchange_destination d ON d.message=q.id ORDER BY q.id DESC LIMIT 16 OFFSET ?",
+          `SELECT q.*,d.receipt FROM exchange_queue q
+           LEFT JOIN exchange_destination d ON d.message=q.id
+           ${queueFilter} ORDER BY q.id DESC LIMIT 16 OFFSET ?`,
         )
         .all(skip) as Envelope[]);
   const events =

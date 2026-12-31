@@ -49,3 +49,11 @@ O módulo industrial foi aprovado no ensaio de parada e integrado ao estoque. O 
 ## Lançamento da candidata 1.0
 
 A coordenação responde pela verificação da versão, GitHub, texto acessível, roteiro de publicação, distribuição e conferência integrada. O especialista de vídeo responde pelo corte vertical com base na apresentação de 60 segundos. O especialista visual mantém as seis artes do carrossel. Ambos trabalham somente em artifacts/lancamento-1.0-rc1/instagram nas respectivas subpastas e em áreas de composição privadas. O revisor confere de forma independente o filme e o vínculo entre mídia e versão. Também documenta a pesquisa editorial em artifacts/lancamento-1.0-rc1/revisao/pesquisa.md. Nenhum agente publica ou acessa contas pessoais.
+
+## 31/12/2026 · Triagem de mensagens EAI
+
+ECC empresarial implementou a consulta, a interface e os testes. A coordenação integra e revisa a entrega. Build aprovado e 100 testes automatizados passaram. SQLite em testes e demonstração local com destino simulado. Com as dependências da raiz e de totvs instaladas, repetir com `npm run build`, `npm test`, `npm run showcase` e `npm run test:matrix`.
+
+O Chrome automatizado concluiu 393 verificações de tela, das quais 37 na área desta alteração. A matriz cobre de 320 × 568 a 3840 × 2160, orientação paisagem, larguras próximas aos pontos de quebra e texto simulado a 200%. Nenhuma falha de layout, violação pelo axe ou erro de página foi registrado na matriz. Zoom nativo, leitor de tela e aparelhos físicos seguem sem validação.
+
+Evidências locais com dados sintéticos em `.cache/matrix-v1/report.json` e `.cache/matrix-v1/falha-grafite-390.png`. O cache é regenerado nos testes e não entra no Git.

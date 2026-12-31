@@ -29,6 +29,7 @@ const tabs = ["Compras", "Mensagens EAI", "Histórico"];
 export default function Exchange({ api, actor, navigate, tick }: Props) {
   const [board, setBoard] = useState<Board>(),
     [page, setPage] = useState(0),
+    [queue, setQueue] = useState("all"),
     [tab, setTab] = useState(actor.role === "lab" ? 1 : 0),
     [reload, refresh] = useState(0),
     [busy, setBusy] = useState(false),
@@ -40,10 +41,11 @@ export default function Exchange({ api, actor, navigate, tick }: Props) {
   const draft = useRef<Record<string, string>>({});
   const admin = actor.role === "admin",
     dispatch = admin || actor.role === "lab";
+  const queueQuery = tab === 1 && queue !== "all" ? "&queue=" + queue : "";
   useEffect(() => {
     let live = true;
     setBoard(undefined);
-    void api<Board>("/exchange/board?page=" + page).then(
+    void api<Board>("/exchange/board?page=" + page + queueQuery).then(
       (b) => {
         if (live) {
           setBoard(b);
@@ -57,7 +59,7 @@ export default function Exchange({ api, actor, navigate, tick }: Props) {
     return () => {
       live = false;
     };
-  }, [api, page, reload, tick]);
+  }, [api, page, queueQuery, reload, tick]);
   function move(i: number) {
     announce("");
     setTab(i);
@@ -132,6 +134,23 @@ export default function Exchange({ api, actor, navigate, tick }: Props) {
         <div className="fxFeedback" role="status">
           {notice}
         </div>
+        {tab === 1 && dispatch && (
+          <label className="fxQueue">
+            Exibir na fila
+            <select
+              value={queue}
+              onChange={(e) => {
+                setPage(0);
+                setQueue(e.target.value);
+                announce("");
+              }}
+            >
+              <option value="all">Todas as mensagens</option>
+              <option value="pending">Sem entrega confirmada</option>
+              <option value="recovery">Para recuperar</option>
+            </select>
+          </label>
+        )}
         {error && <p role="alert">{error}</p>}
         {!board && !error && <p role="status">Consultando documentos…</p>}
         {board && tab === 0 && (
@@ -345,7 +364,15 @@ export default function Exchange({ api, actor, navigate, tick }: Props) {
                 local opcional.
               </p>
               {!board.queue.length && (
-                <p>Aprove uma compra ou adicione um recibo de venda.</p>
+                <p role="status">
+                  {page
+                    ? "Nenhuma mensagem nesta página."
+                    : queue === "recovery"
+                      ? "Nenhum envio para recuperar."
+                      : queue === "pending"
+                        ? "Nenhuma entrega pendente."
+                        : "Aprove uma compra ou adicione um recibo de venda."}
+                </p>
               )}
               {board.queue.map((q) => (
                 <article key={q.id}>
@@ -359,6 +386,15 @@ export default function Exchange({ api, actor, navigate, tick }: Props) {
                     Empresa {q.packet.company} · Filial {q.packet.branch} ·
                     Tentativas {q.attempts}
                   </p>
+                  {q.state === "unknown" && (
+                    <p>
+                      Confira o registro no destino. Recupere o envio com a mesma
+                      chave para consultar a confirmação sem duplicar a operação.
+                    </p>
+                  )}
+                  {q.state === "offline" && (
+                    <p>Recupere o envio quando o destino voltar a responder.</p>
+                  )}
                   {q.receipt && (
                     <small>Registro no destino · {q.receipt}</small>
                   )}

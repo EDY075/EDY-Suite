@@ -202,6 +202,37 @@ export function plan(
   const phrase = fold(raw)
     .replace(/[.!?]+$/, "")
     .replace(/^(?:por favor,? |pode |voce pode |quero |preciso )+/, "");
+  if (/^(?:diagnostico (?:da fila |de )?eai|resumo da fila eai|quais mensagens estao pendentes)$/.test(phrase)) {
+    if (!can("exchange") || !["admin", "lab"].includes(actor.role)) return denied();
+    const counts = db.prepare(
+      "SELECT state, count(*) AS total FROM exchange_queue WHERE state <> 'confirmed' GROUP BY state",
+    ).all();
+    const total = counts.reduce((n, row) => n + Number(row.total), 0);
+    const links = [open("exchange")];
+    if (!total) return { answer: "Sem mensagens EAI pendentes de confirmação.", links };
+    const messages = db.prepare(
+      "SELECT ref, company, branch, state, attempts FROM exchange_queue WHERE state <> 'confirmed' ORDER BY CASE state WHEN 'unknown' THEN 0 WHEN 'offline' THEN 1 ELSE 2 END, at, id LIMIT 5",
+    ).all();
+    const unknown = Number(counts.find(row => row.state === "unknown")?.total ?? 0);
+    const offline = Number(counts.find(row => row.state === "offline")?.total ?? 0);
+    const answer = "Fila EAI · " + total + " pendente(s). " + unknown +
+      " sem confirmação, " + offline + " com destino indisponível e " +
+      (total - unknown - offline) + " para envio.";
+    return {
+      answer, links,
+      evidence: {
+        heading: "Ordem sugerida de conferência",
+        items: messages.map(row => [
+          row.ref, "Empresa " + row.company + " / Filial " + row.branch,
+          "Tentativas " + row.attempts,
+          row.state === "unknown" ? "Confira o recibo antes de reenviar. Reutilize a mesma chave."
+            : row.state === "offline" ? "Confira a disponibilidade do destino antes de recuperar."
+              : "Pronta para o primeiro envio.",
+        ].join(" · ")),
+        note: "Até cinco referências por consulta. Nenhuma mensagem foi enviada ou alterada.",
+      },
+    };
+  }
   if (
     /^(?:abrir|criar|abrir os|abrir as|criar as) (?:tarefas|chamados) do relatorio de riscos$/.test(
       phrase,

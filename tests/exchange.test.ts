@@ -46,6 +46,32 @@ function fixture(t: TestContext) {
 function blocked(f: () => unknown, status = 403) {
   assert.throws(f, (e: unknown) => e instanceof Problem && e.status === status);
 }
+test("EAI · filtra a fila antes da paginação, respeita o perfil e preserva o recibo", (t) => {
+  const { db, call, board } = fixture(t);
+  const query = (queue: string) => read(db, lab, "board", { queue });
+  for (let i = 0; i < 19; i++) {
+    const purchase = call(seller, "request", { ...body, cents: 1200 });
+    call(admin, "approve", purchase);
+    const { id, version } = board(lab).queue[0];
+    if (i !== 2)
+      call(lab, "deliver", {
+        id, version, mode: i === 0 ? "lost" : i === 1 ? "offline" : "normal",
+      });
+  }
+  assert.equal(board(lab).more[1], true);
+  assert.deepEqual(query("pending").queue.map((q) => q.state), ["queued", "offline", "unknown"]);
+  const recovery = query("recovery");
+  assert.equal(recovery.more[1], false);
+  assert.deepEqual(recovery.queue.map((q) => q.state), ["offline", "unknown"]);
+  assert.equal(read(db, seller, "board", { queue: "recovery" }).queue.length, 0);
+  assert.throws(() => query("invalid"));
+  const { id, version, receipt } = recovery.queue[1];
+  assert.ok(receipt);
+  call(lab, "deliver", { id, version, mode: "normal" });
+  assert.equal(query("recovery").queue.length, 1);
+  const last = read(db, lab, "board", { page: "1" }).queue.find((q) => q.id === id);
+  assert.equal(last?.receipt, receipt);
+});
 test("Flow · valor de corte, segregação, versão e emissão atômica", (t) => {
   const { call, board } = fixture(t);
   const a = call(seller, "request", body);

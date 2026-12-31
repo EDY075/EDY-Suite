@@ -620,6 +620,7 @@ export function Assistant({
                 {[
                   "O que você pode fazer?",
                   "Como funcionam as tarefas?",
+                  ...(["lab", "admin"].includes(actor.role) ? ["Diagnóstico da fila EAI"] : []),
                   ...(actor.role === "admin"
                     ? [
                         "Relatório de riscos",

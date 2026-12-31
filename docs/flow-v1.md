@@ -12,6 +12,10 @@ Em **Flow e EAI**, solicite uma compra de R$ 7.200,00 para Oficina Industrial Su
 4. Escolha **Perder confirmação**. O destino gera o recibo e a fila fica sem a confirmação. Anote o recibo.
 5. Use **Recuperar envio**. O recibo deve ser o mesmo. Confira as três tentativas no histórico e exporte o JSON. O total esperado no destino é um lançamento.
 
+No seletor **Exibir na fila**, use **Sem entrega confirmada** para incluir as mensagens novas e as que precisam de recuperação. **Para recuperar** mostra apenas destinos indisponíveis ou envios sem confirmação. Depois da recuperação, volte para **Todas as mensagens** e confira o recibo. A coluna de recibos de vendas continua disponível para criar mensagens.
+
+Na leitura `/exchange/board`, `queue=all` é o padrão. Os filtros `queue=pending` e `queue=recovery` atuam antes da paginação e não ampliam o acesso dos perfis.
+
 Faça também uma compra de R$ 5.000,00. A decisão favorável da gestão já a libera. Um centavo acima desse valor exige aprovação financeira. Uma recusa na gestão ou no financeiro encerra a solicitação, exige motivo com 4 a 160 caracteres e não cria mensagem de saída.
 
 ## Contrato de simulação para Fluig

@@ -52,3 +52,7 @@ node --test tests/assistant-v1.test.ts tests/jobs.test.ts tests/operator.test.ts
 ```
 
 Os [testes da candidata](../tests/assistant-v1.test.ts) conferem a área e a presença da fonte em 14 perguntas dirigidas, três consultas sem guia disponível, separação de memória, confirmação, nova verificação dos dados, visibilidade e conclusão das tarefas, auditoria e chamadas MCP em subprocesso. O conjunto é de regressão, sem estimativa de precisão em mensagens inéditas ou de qualidade de um modelo treinado. A validação do cliente MCP final e da usabilidade em dispositivos físicos permanece independente.
+
+### Diagnóstico da fila EAI
+
+Na lupa, os perfis de administração e laboratório podem pedir Diagnóstico da fila EAI. A consulta reúne contagens por situação e indica até cinco referências, com prioridade para confirmações perdidas. A consulta não grava nem reenvia mensagens. Consulte a fila em Flow e EAI antes de executar uma recuperação.
